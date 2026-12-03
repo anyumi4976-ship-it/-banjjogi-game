@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140D0D">
+<title>반쪽이 잡기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #140D0D;
+    color: #D8CCC0;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    user-select: none; -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden;
+  }
+  /* 가장자리를 어둡게 만드는 비네트 */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 6;
+    background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.75) 100%);
+  }
+  h1 {
+    font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia, serif;
+    font-size: 30px; font-weight: 800; letter-spacing: 4px;
+    color: #B3171D; text-shadow: 0 0 10px rgba(179,23,29,.7), 0 3px 0 #3a0507;
+    margin-bottom: 14px;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+    20%, 63% { opacity: .25; }
+  }
+  .hud { display: flex; gap: 12px; width: 100%; max-width: 420px; margin-bottom: 16px; }
+  .box {
+    flex: 1; background: #1F1515; border: 1px solid #3A1F1F; border-radius: 10px;
+    padding: 10px; text-align: center; box-shadow: 0 0 14px rgba(0,0,0,.6) inset;
+  }
+  .box .label { font-size: 13px; color: #8A6A6A; }
+  .box .value { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; color: #EDE2D6; }
+  .box .value small { font-size: 15px; color: #8A6A6A; font-weight: 700; }
+  .hud { gap: 8px; }
+  .box { padding: 10px 6px; }
+  .box .value { font-size: 26px; }
+  #score.neg { color: #D9262E; }
+  .levels {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    margin: 10px 0 4px; font-size: 12px; color: #8A6A6A;
+  }
+  .levels div { background: #241818; border-radius: 6px; padding: 4px 0; }
+  .levels b { display: block; color: #EDE2D6; font-size: 14px; }
+  .levels .cur { outline: 2px solid #B3171D; }
+  .levels .done b { color: #9AAB70; }
+  button.ghost { background: transparent; border: 1px solid #5A1A1A; box-shadow: none; font-size: 16px; padding: 10px; margin-top: 8px; color: #B5A79A; }
+  .box.time.low .value { color: #D9262E; animation: pulse .5s infinite alternate; }
+  @keyframes pulse { to { opacity: .4; } }
+  .bar { height: 5px; background: #2E1C1C; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; background: #8B0F14; transition: width .2s linear; }
+
+  .board {
+    position: relative;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    width: 100%; max-width: 420px;
+    transition: filter .2s;
+  }
+  .board.shake { animation: shake .35s; }
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); } 20% { transform: translate(-6px,3px); }
+    40% { transform: translate(6px,-3px); } 60% { transform: translate(-4px,-2px); } 80% { transform: translate(4px,2px); }
+  }
+  .board.frozen .hole { filter: grayscale(1) brightness(.5); }
+  .hole { position: relative; aspect-ratio: 1; overflow: hidden; }
+  .hole::before { /* 구멍 */
+    content: ""; position: absolute; left: 8%; right: 8%; bottom: 12%; height: 28%;
+    background: #050303; border-radius: 50%; z-index: 1;
+    box-shadow: 0 0 0 3px #2A1212, 0 0 12px rgba(139,15,20,.35);
+  }
+  .mole {
+    position: absolute; left: 18%; width: 64%; height: 64%; bottom: -70%;
+    z-index: 2; transition: bottom .12s ease-out; pointer-events: none;
+  }
+  .mole svg { display: block; width: 100%; height: 100%; }
+  .hole.up .mole { bottom: 20%; }                 /* 썩은 채소·폭탄·전남친: 전체가 보임 */
+  .hole.up.t-banjjogi .mole { bottom: -6%; }      /* 반쪽이: 위쪽 반원만 보임 */
+  .hole::after { /* 앞쪽 가림막 */
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%;
+    background: #140D0D; z-index: 3;
+  }
+  .pop {
+    position: absolute; left: 50%; top: 10%; transform: translateX(-50%);
+    font-weight: 900; font-size: 24px; color: #EDE2D6; white-space: nowrap;
+    z-index: 5; pointer-events: none; animation: pop .7s ease-out forwards;
+  }
+  .pop.bad { color: #D9262E; text-shadow: 0 0 8px rgba(217,38,46,.8); }
+  @keyframes pop { from { opacity: 1; top: 20%; } to { opacity: 0; top: -10%; } }
+
+  .freeze {
+    position: absolute; inset: -6px; z-index: 7; border-radius: 12px;
+    background: rgba(10,4,4,.7); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+  }
+  .freeze.hidden { display: none; }
+  .freeze .msg { font-size: 20px; font-weight: 800; color: #C9C2B8; letter-spacing: 1px; }
+  .freeze .count { font-size: 72px; font-weight: 900; color: #B3171D; text-shadow: 0 0 16px rgba(179,23,29,.8); }
+  .freeze .sub { font-size: 14px; color: #8A6A6A; }
+
+  .flash {
+    position: fixed; inset: 0; background: #B3171D; z-index: 8; pointer-events: none;
+    opacity: 0;
+  }
+  .flash.on { animation: flash .6s ease-out; }
+  @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    display: flex; align-items: center; justify-content: center; z-index: 10; padding: 20px;
+  }
+  .overlay.hidden { display: none; }
+  .card {
+    background: #1A1111; border: 1px solid #5A1A1A; border-radius: 14px;
+    padding: 24px 20px; text-align: center; width: 100%; max-width: 340px;
+    box-shadow: 0 0 30px rgba(139,15,20,.35);
+    max-height: 100%; overflow-y: auto;
+  }
+  .card h2 {
+    font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia, serif;
+    font-size: 24px; color: #B3171D; margin-bottom: 8px; letter-spacing: 2px;
+  }
+  .card p { color: #B5A79A; margin-bottom: 6px; line-height: 1.5; }
+  .card .big { font-size: 48px; font-weight: 800; color: #EDE2D6; margin: 6px 0; }
+  .rules { list-style: none; text-align: left; margin: 12px 0 4px; }
+  .rules li {
+    display: flex; align-items: center; gap: 10px; padding: 6px 4px;
+    border-bottom: 1px solid #2E1C1C; font-size: 14px; color: #C9BCAE;
+  }
+  .rules li:last-child { border-bottom: none; }
+  .rules svg { width: 38px; height: 38px; flex: none; }
+  .rules b { color: #EDE2D6; }
+  .rules .eff { margin-left: auto; font-weight: 800; white-space: nowrap; }
+  .rules .good { color: #9AAB70; }
+  .rules .bad { color: #D9262E; }
+  .coupon {
+    margin-top: 14px; padding: 16px 12px; border: 2px dashed #B3171D; border-radius: 10px;
+    background: #241818;
+  }
+  .coupon-title { font-size: 20px; font-weight: 800; color: #9AAB70; }
+  .coupon-code {
+    margin-top: 8px; font-size: 22px; font-weight: 800; letter-spacing: 1px;
+    font-family: ui-monospace, Menlo, Consolas, monospace; color: #F0E6D8;
+    user-select: all; -webkit-user-select: all;
+  }
+  .coupon-note { margin-top: 6px; font-size: 13px; color: #8A6A6A; }
+  .card p.fail { margin-top: 10px; font-size: 17px; font-weight: 700; color: #D8CCC0; }
+  button {
+    margin-top: 14px; width: 100%; font-size: 20px; font-weight: 800; color: #F0E6D8;
+    background: #8B0F14; border: none; border-radius: 10px; padding: 14px;
+    box-shadow: 0 4px 0 #3A0507; font-family: inherit;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #3A0507; }
+</style>
+</head>
+<body>
+  <h1>반쪽이 잡기</h1>
+
+  <div class="hud">
+    <div class="box">
+      <div class="label">레벨</div>
+      <div class="value"><span id="level">1</span><small>/10</small></div>
+    </div>
+    <div class="box">
+      <div class="label">점수 / 목표</div>
+      <div class="value"><span id="score">0</span><small>/<span id="goal">15</span></small></div>
+      <div class="bar"><i id="goalBar" style="width:0%;background:#6B7A4F"></i></div>
+    </div>
+    <div class="box time" id="timeBox">
+      <div class="label">남은 시간</div>
+      <div class="value" id="time">30</div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div class="board" id="board">
+    <div class="freeze hidden" id="freeze">
+      <div class="msg">전남친이 나타났다…</div>
+      <div class="count" id="freezeCount">3</div>
+      <div class="sub">아무것도 할 수 없다. 시간만 흐른다.</div>
+    </div>
+  </div>
+
+  <div class="flash" id="flash"></div>
+
+  <div class="overlay" id="overlay">
+    <div class="card" id="card"></div>
+  </div>
+
+<script>
+(() => {
+  const GAME_SECONDS = 30;
+  const FREEZE_MS = 3000;
+
+  // ── 캐릭터 그림 (도형만 사용) ──
+  const SVG = {
+    banjjogi:
+      '<circle cx="50" cy="50" r="46" fill="#2B2B2B"/>' +
+      '<path d="M4 50 A46 46 0 0 1 96 50 Z" fill="#6B7A4F"/>' +
+      '<circle cx="50" cy="50" r="46" fill="none" stroke="#2B2B2B" stroke-width="4"/>' +
+      '<line x1="4" y1="50" x2="96" y2="50" stroke="#2B2B2B" stroke-width="4"/>' +
+      '<circle cx="36" cy="30" r="5" fill="#2B2B2B"/>' +
+      '<circle cx="64" cy="30" r="5" fill="#2B2B2B"/>' +
+      '<line x1="42" y1="41" x2="58" y2="41" stroke="#2B2B2B" stroke-width="4"/>',
+    cabbage: // 썩은 반쪽 배추
+      '<path d="M8 78 A42 42 0 0 1 92 78 Z" fill="#8C8A4A" stroke="#2B2B2B" stroke-width="3"/>' +
+      '<path d="M20 78 A30 30 0 0 1 80 78" fill="none" stroke="#5E5A2C" stroke-width="3"/>' +
+      '<path d="M32 78 A18 18 0 0 1 68 78" fill="none" stroke="#5E5A2C" stroke-width="3"/>' +
+      '<line x1="50" y1="78" x2="50" y2="40" stroke="#5E5A2C" stroke-width="3"/>' +
+      '<circle cx="30" cy="58" r="7" fill="#3B2A1E"/>' +
+      '<circle cx="66" cy="52" r="9" fill="#4A2F3F"/>' +
+      '<circle cx="58" cy="68" r="5" fill="#3B2A1E"/>' +
+      '<circle cx="44" cy="48" r="4" fill="#2A3A1A"/>' +
+      '<path d="M26 78 L26 90 A3 3 0 0 0 32 90 L32 78 Z" fill="#5E5A2C"/>',
+    carrot: // 썩은 홍당무
+      '<path d="M48 26 L40 6 M50 26 L50 4 M52 26 L60 6" stroke="#2F3A1C" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M30 28 L70 28 L52 94 L48 94 Z" fill="#8E4F24" stroke="#2B2B2B" stroke-width="3" stroke-linejoin="round"/>' +
+      '<line x1="36" y1="42" x2="50" y2="42" stroke="#4A2812" stroke-width="3"/>' +
+      '<line x1="52" y1="56" x2="62" y2="56" stroke="#4A2812" stroke-width="3"/>' +
+      '<line x1="42" y1="70" x2="52" y2="70" stroke="#4A2812" stroke-width="3"/>' +
+      '<circle cx="58" cy="38" r="6" fill="#2E1E14"/>' +
+      '<circle cx="46" cy="60" r="5" fill="#3E3A20"/>' +
+      '<circle cx="52" cy="80" r="3" fill="#2E1E14"/>',
+    leaf: // 썩은 깻잎
+      '<path d="M50 8 C82 22 90 58 50 88 C10 58 18 22 50 8 Z" fill="#4E5A30" stroke="#2B2B2B" stroke-width="3"/>' +
+      '<line x1="50" y1="14" x2="50" y2="96" stroke="#2B2B2B" stroke-width="3"/>' +
+      '<line x1="50" y1="40" x2="30" y2="30" stroke="#2F3A1C" stroke-width="2"/>' +
+      '<line x1="50" y1="40" x2="70" y2="30" stroke="#2F3A1C" stroke-width="2"/>' +
+      '<line x1="50" y1="58" x2="28" y2="50" stroke="#2F3A1C" stroke-width="2"/>' +
+      '<line x1="50" y1="58" x2="72" y2="50" stroke="#2F3A1C" stroke-width="2"/>' +
+      '<circle cx="36" cy="44" r="6" fill="#140D0D"/>' +
+      '<circle cx="64" cy="62" r="5" fill="#140D0D"/>' +
+      '<circle cx="62" cy="28" r="7" fill="#5A3A1E"/>' +
+      '<circle cx="40" cy="66" r="6" fill="#5A3A1E"/>',
+    bomb: // 폭탄
+      '<path d="M58 24 C64 12 74 10 80 14" fill="none" stroke="#6E5A40" stroke-width="4"/>' +
+      '<circle cx="82" cy="12" r="6" fill="#D9262E"/>' +
+      '<circle cx="82" cy="12" r="3" fill="#F2C14E"/>' +
+      '<rect x="48" y="20" width="16" height="12" fill="#3A3A3A" stroke="#111" stroke-width="2" transform="rotate(20 56 26)"/>' +
+      '<circle cx="46" cy="60" r="32" fill="#151515" stroke="#3A3A3A" stroke-width="3"/>' +
+      '<circle cx="36" cy="56" r="6" fill="#B3171D"/>' +
+      '<circle cx="56" cy="56" r="6" fill="#B3171D"/>' +
+      '<path d="M38 72 L54 72" stroke="#B3171D" stroke-width="4"/>',
+    ex: // 전남친
+      '<path d="M14 100 C14 74 30 66 50 66 C70 66 86 74 86 100 Z" fill="#2A2A2E" stroke="#111" stroke-width="3"/>' +
+      '<circle cx="50" cy="38" r="24" fill="#A9A59C" stroke="#2B2B2B" stroke-width="3"/>' +
+      '<circle cx="41" cy="36" r="6" fill="#111"/>' +
+      '<circle cx="59" cy="36" r="6" fill="#111"/>' +
+      '<line x1="42" y1="50" x2="58" y2="50" stroke="#2B2B2B" stroke-width="3"/>' +
+      '<text x="50" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#B3171D" font-family="sans-serif">EX</text>'
+  };
+  const svg = (k) => '<svg viewBox="0 0 100 100" aria-hidden="true">' + SVG[k] + '</svg>';
+
+  // ── 레벨 설정 (1~10) ──
+  // goal: 통과 점수, maxUp: 동시에 나올 수 있는 최대 개수,
+  // gap: 다음 등장까지 평균 간격(ms), stay: 머무는 시간(ms)
+  const LEVELS = [
+    { goal: 12, maxUp: 1, gap: 750, stay: 1100 },
+    { goal: 15, maxUp: 2, gap: 700, stay: 1050 },
+    { goal: 18, maxUp: 2, gap: 640, stay: 1000 },
+    { goal: 20, maxUp: 3, gap: 590, stay: 950 },
+    { goal: 22, maxUp: 3, gap: 540, stay: 900 },
+    { goal: 25, maxUp: 3, gap: 490, stay: 850 },
+    { goal: 27, maxUp: 4, gap: 440, stay: 800 },
+    { goal: 30, maxUp: 4, gap: 400, stay: 750 },
+    { goal: 32, maxUp: 5, gap: 360, stay: 700 },
+    { goal: 35, maxUp: 5, gap: 320, stay: 650 }
+  ];
+  const MAX_LEVEL = LEVELS.length;
+
+  // 레벨이 오를수록 나쁜 것들이 많이 나옴
+  function weightsFor(lv) {
+    const t = (lv - 1) / (MAX_LEVEL - 1);     // 0 → 1
+    const rot = 4 + t * 7;                      // 채소 하나당 4 → 11
+    return [
+      { k: 'banjjogi', w: 80 - t * 32 },
+      { k: 'cabbage',  w: rot },
+      { k: 'carrot',   w: rot },
+      { k: 'leaf',     w: rot },
+      { k: 'bomb',     w: 2 + t * 6 },
+      { k: 'ex',       w: 4 + t * 8 }
+    ];
+  }
+  function pickType() {
+    const list = weightsFor(level);
+    let r = Math.random() * list.reduce((s, t) => s + t.w, 0);
+    for (const t of list) { if ((r -= t.w) < 0) return t.k; }
+    return 'banjjogi';
+  }
+
+  const board = document.getElementById('board');
+  const scoreEl = document.getElementById('score');
+  const goalEl = document.getElementById('goal');
+  const goalBar = document.getElementById('goalBar');
+  const levelEl = document.getElementById('level');
+  const timeEl = document.getElementById('time');
+  const timeBox = document.getElementById('timeBox');
+  const bar = document.getElementById('bar');
+  const overlay = document.getElementById('overlay');
+  const card = document.getElementById('card');
+  const freezeEl = document.getElementById('freeze');
+  const freezeCount = document.getElementById('freezeCount');
+  const flash = document.getElementById('flash');
+
+  let bestLevel = 0; // 통과한 최고 레벨
+  try { bestLevel = Number(localStorage.getItem('banjjogiBestLevel')) || 0; } catch (e) {}
+
+  const holes = [];
+  for (let i = 0; i < 9; i++) {
+    const h = document.createElement('div');
+    h.className = 'hole';
+    h.innerHTML = '<div class="mole"></div>';
+    h.addEventListener('pointerdown', (e) => { e.preventDefault(); whack(i); });
+    board.appendChild(h);
+    holes.push({ el: h, mole: h.firstChild, up: false, hit: false, type: null, timer: null });
+  }
+
+  let level = 1, score = 0, playing = false, frozen = false, endAt = 0;
+  let tickId = null, spawnId = null, freezeTimers = [];
+
+  const cfg = () => LEVELS[level - 1];
+
+  function updateHud() {
+    levelEl.textContent = level;
+    goalEl.textContent = cfg().goal;
+    scoreEl.textContent = score;
+    scoreEl.classList.toggle('neg', score < 0);
+    goalBar.style.width = Math.max(0, Math.min(100, score / cfg().goal * 100)) + '%';
+  }
+  function setScore(v) {
+    score = v;
+    updateHud();
+    if (playing && score >= cfg().goal) setTimeout(() => { if (playing) finishLevel(true); }, 250);
+  }
+
+  function hide(i) {
+    const h = holes[i];
+    clearTimeout(h.timer);
+    h.up = false; h.hit = false;
+    h.el.classList.remove('up');
+  }
+
+  function showOne(i) {
+    const h = holes[i];
+    const type = pickType();
+    if (h.type !== type) {
+      h.el.classList.remove('t-' + h.type);
+      h.el.classList.add('t-' + type);
+      h.mole.innerHTML = svg(type);
+      h.type = type;
+    }
+    h.up = true; h.hit = false;
+    void h.el.offsetWidth;
+    h.el.classList.add('up');
+    const stay = cfg().stay * (0.8 + Math.random() * 0.4);
+    h.timer = setTimeout(() => hide(i), stay);
+  }
+
+  function spawn() {
+    if (!playing || frozen) return;
+    const c = cfg();
+    const free = holes.map((h, i) => (h.up ? -1 : i)).filter(i => i >= 0);
+    const upNow = 9 - free.length;
+    const room = c.maxUp - upNow;
+    if (room > 0 && free.length) {
+      // 한 번에 1개 ~ (남은 자리) 개까지 동시에 등장
+      const n = 1 + Math.floor(Math.random() * Math.min(room, Math.ceil(c.maxUp / 2) + 1));
+      for (let k = 0; k < n && free.length; k++) {
+        const j = Math.floor(Math.random() * free.length);
+        showOne(free.splice(j, 1)[0]);
+      }
+    }
+    spawnId = setTimeout(spawn, c.gap * (0.6 + Math.random() * 0.8));
+  }
+
+  function popText(h, text, bad) {
+    const p = document.createElement('div');
+    p.className = 'pop' + (bad ? ' bad' : '');
+    p.textContent = text;
+    h.el.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+  }
+
+  function shake() {
+    board.classList.remove('shake');
+    void board.offsetWidth;
+    board.classList.add('shake');
+  }
+
+  function whack(i) {
+    const h = holes[i];
+    if (!playing || frozen || !h.up || h.hit) return;
+    h.hit = true;
+    clearTimeout(h.timer);
+    const vib = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
+
+    switch (h.type) {
+      case 'banjjogi':
+        popText(h, '+1', false); vib(30); setScore(score + 1);
+        break;
+      case 'cabbage': case 'carrot': case 'leaf':
+        popText(h, '-5', true); shake(); vib([60, 40, 60]); setScore(score - 5);
+        break;
+      case 'bomb':
+        popText(h, '0점!', true); shake(); vib(300); setScore(0);
+        flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+        break;
+      case 'ex':
+        vib([200, 100, 200]);
+        startFreeze();
+        return;
+    }
+    h.timer = setTimeout(() => hide(i), 220);
+  }
+
+  // 전남친: 3초 동안 아무것도 못 함. 시간은 계속 흐름.
+  function startFreeze() {
+    frozen = true;
+    clearTimeout(spawnId);
+    holes.forEach((_, i) => hide(i));
+    board.classList.add('frozen');
+    freezeEl.classList.remove('hidden');
+    const left = FREEZE_MS / 1000;
+    freezeCount.textContent = left;
+    for (let s = 1; s < left; s++) {
+      freezeTimers.push(setTimeout(() => { freezeCount.textContent = left - s; }, s * 1000));
+    }
+    freezeTimers.push(setTimeout(() => {
+      stopFreeze();
+      if (playing) spawn();
+    }, FREEZE_MS));
+  }
+
+  function stopFreeze() {
+    freezeTimers.forEach(clearTimeout);
+    freezeTimers = [];
+    frozen = false;
+    board.classList.remove('frozen');
+    freezeEl.classList.add('hidden');
+  }
+
+  function tick() {
+    const remain = Math.max(0, endAt - Date.now());
+    const sec = Math.ceil(remain / 1000);
+    timeEl.textContent = sec;
+    bar.style.width = (remain / (GAME_SECONDS * 1000) * 100) + '%';
+    timeBox.classList.toggle('low', sec <= 5);
+    if (remain <= 0) finishLevel(score >= cfg().goal);
+  }
+
+  function startLevel(lv) {
+    level = lv;
+    stopFreeze();
+    holes.forEach((_, i) => hide(i));
+    score = 0;
+    updateHud();
+    playing = true;
+    endAt = Date.now() + GAME_SECONDS * 1000;
+    overlay.classList.add('hidden');
+    tick();
+    tickId = setInterval(tick, 100);
+    spawnId = setTimeout(spawn, 500);
+  }
+
+  function levelMap(cur, cleared) {
+    return '<div class="levels">' + LEVELS.map((c, i) => {
+      const n = i + 1;
+      const cls = (n === cur ? 'cur ' : '') + (n <= cleared ? 'done' : '');
+      return '<div class="' + cls + '">Lv' + n + '<b>' + c.goal + '</b></div>';
+    }).join('') + '</div>';
+  }
+
+  function finishLevel(passed) {
+    if (!playing) return;
+    playing = false;
+    clearInterval(tickId);
+    clearTimeout(spawnId);
+    stopFreeze();
+    holes.forEach((_, i) => hide(i));
+
+    if (passed && level > bestLevel) {
+      bestLevel = level;
+      try { localStorage.setItem('banjjogiBestLevel', String(bestLevel)); } catch (e) {}
+    }
+    const result = '<p>레벨 ' + level + ' 점수</p><div class="big">' + score +
+                   '<small style="font-size:20px;color:#8A6A6A"> / ' + cfg().goal + '</small></div>';
+
+    if (passed && level === MAX_LEVEL) {
+      card.innerHTML =
+        '<h2>살아남았다</h2>' +
+        '<p>레벨 10까지 모두 통과했어요!</p>' + result +
+        '<div class="coupon">' +
+          '<div class="coupon-title">배송비 무료 쿠폰</div>' +
+          '<div class="coupon-code">BANJJOK-FREE</div>' +
+          '<div class="coupon-note">수업용 가상 쿠폰</div>' +
+        '</div>' +
+        '<button id="mainBtn">다시 하기</button>';
+      bind('mainBtn', () => startLevel(1));
+    } else if (passed) {
+      card.innerHTML =
+        '<h2>레벨 ' + level + ' 통과</h2>' + result +
+        '<p>다음 레벨 목표: <b style="color:#EDE2D6">' + LEVELS[level].goal + '점</b><br>' +
+        '더 많이, 더 빨리 기어 나옵니다.</p>' +
+        levelMap(level + 1, bestLevel) +
+        '<button id="mainBtn">레벨 ' + (level + 1) + ' 시작</button>';
+      bind('mainBtn', () => startLevel(level + 1));
+    } else {
+      card.innerHTML =
+        '<h2>레벨 ' + level + ' 실패</h2>' + result +
+        '<p class="fail">아쉽네요. 다시 도전해 보세요.</p>' +
+        '<button id="mainBtn">레벨 ' + level + ' 다시 하기</button>' +
+        (level > 1 ? '<button id="subBtn" class="ghost">레벨 1부터 다시</button>' : '');
+      bind('mainBtn', () => startLevel(level));
+      if (level > 1) bind('subBtn', () => startLevel(1));
+    }
+    overlay.classList.remove('hidden');
+  }
+
+  function bind(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+
+  // 시작 화면: 점수·레벨 안내
+  function showIntro() {
+    const row = (k, name, eff, cls) =>
+      '<li>' + svg(k) + '<b>' + name + '</b><span class="eff ' + cls + '">' + eff + '</span></li>';
+    card.innerHTML =
+      '<h2>반쪽이 잡기</h2>' +
+      '<p>레벨마다 30초 안에 목표 점수를 넘기세요.<br>레벨 10까지 살아남으면 쿠폰을 드려요.</p>' +
+      '<ul class="rules">' +
+        row('banjjogi', '반쪽이', '+1점', 'good') +
+        row('cabbage', '썩은 반쪽 배추', '-5점', 'bad') +
+        row('carrot', '썩은 홍당무', '-5점', 'bad') +
+        row('leaf', '썩은 깻잎', '-5점', 'bad') +
+        row('bomb', '폭탄', '점수 0점', 'bad') +
+        row('ex', '전남친', '3초 정지', 'bad') +
+      '</ul>' +
+      '<p style="font-size:13px">전남친을 누르면 3초 동안 아무것도 못 하고 시간만 흘러요.<br>레벨별 통과 점수:</p>' +
+      levelMap(bestLevel < MAX_LEVEL ? bestLevel + 1 : 1, bestLevel) +
+      '<button id="mainBtn">레벨 1 시작</button>' +
+      (bestLevel > 0 && bestLevel < MAX_LEVEL
+        ? '<button id="subBtn" class="ghost">레벨 ' + (bestLevel + 1) + '부터 이어 하기</button>' : '');
+    bind('mainBtn', () => startLevel(1));
+    if (bestLevel > 0 && bestLevel < MAX_LEVEL) bind('subBtn', () => startLevel(bestLevel + 1));
+  }
+
+  updateHud();
+  showIntro();
+  // 더블탭 확대 방지 (iOS)
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+})();
+</script>
+</body>
+</html>
