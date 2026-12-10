@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15초 홍보 영상 · 안양 시장 반쪽 장보기</title>
+<title>15초 쇼츠 홍보 영상 · 안양 시장 반쪽 장보기</title>
 <meta name="theme-color" content="#151612">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap">
@@ -13,38 +13,39 @@
   body { display: flex; align-items: center; justify-content: center;
     font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
 
-  /* 16:9 무대: 1920×1080을 화면에 맞게 줄이고 늘림 */
-  #stage { position: relative; width: 1920px; height: 1080px; flex: none; overflow: hidden; transform-origin: center center;
+  /* 9:16 세로 무대(쇼츠): 1080×1920을 화면에 맞게 줄이고 늘림 */
+  #stage { position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden; transform-origin: center center;
     background: radial-gradient(ellipse at 50% 55%, #2A3021 0%, #171913 55%, #0F100D 100%); color: #F5F2EC; }
   .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; will-change: transform, opacity; }
 
-  .eyebrow { font-size: 40px; font-weight: 700; letter-spacing: .12em; color: #C9D3B4; }
-  .title { font-size: 260px; font-weight: 900; line-height: 1.02; letter-spacing: -0.04em; }
+  .eyebrow { font-size: 44px; font-weight: 700; letter-spacing: .12em; color: #C9D3B4; }
+  .title { font-size: 190px; font-weight: 900; line-height: 1.02; letter-spacing: -0.04em; }
   .title .hl { color: #E0A93B; }
 
-  .num { font-size: 64px; font-weight: 900; color: #E0A93B; letter-spacing: .02em; }
-  .place { font-size: 230px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
-  .sub { margin-top: 28px; font-size: 56px; font-weight: 700; color: #C9D3B4; }
+  .num { font-size: 80px; font-weight: 900; color: #E0A93B; letter-spacing: .02em; }
+  .place { font-size: 230px; margin-top: 12px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
+  .sub { margin-top: 40px; font-size: 60px; font-weight: 700; color: #C9D3B4; }
   .pill { display: inline-block; margin-top: 36px; font-size: 44px; font-weight: 800; color: #151612; background: #E0A93B; border-radius: 999px; padding: 14px 40px; }
 
-  .recap-h { font-size: 56px; font-weight: 800; color: #C9D3B4; margin-bottom: 40px; }
+  .recap-h { font-size: 60px; font-weight: 800; color: #C9D3B4; margin-bottom: 56px; line-height: 1.35; }
   .recap { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-  .recap div { font-size: 120px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; opacity: 0; }
+  .recap { gap: 28px; }
+  .recap div { font-size: 116px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; opacity: 0; }
   .recap span { color: #E0A93B; font-size: 72px; margin-right: 28px; vertical-align: 18px; }
 
   .cost-label { font-size: 64px; font-weight: 800; color: #C9D3B4; }
-  .cost { font-size: 300px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .cost small { font-size: 140px; margin-left: 12px; }
-  .cost-note { margin-top: 20px; font-size: 52px; font-weight: 700; color: #C9D3B4; }
+  .cost { margin-top: 16px; font-size: 230px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .cost small { font-size: 110px; margin-left: 12px; }
+  .cost-note { margin-top: 32px; font-size: 54px; line-height: 1.5; font-weight: 700; color: #C9D3B4; }
   .cost-note b { color: #E0A93B; }
 
-  .go { font-size: 250px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
+  .go { font-size: 240px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
   .go .hl { color: #E0A93B; }
-  .url { margin-top: 48px; font-size: 46px; font-weight: 700; color: #151612; background: #F5F2EC; border-radius: 16px; padding: 18px 36px; }
-  .brand { margin-top: 36px; display: flex; align-items: center; gap: 18px; font-size: 48px; font-weight: 800; color: #F5F2EC; }
+  .url { margin-top: 72px; font-size: 46px; font-weight: 700; line-height: 1.45; color: #151612; background: #F5F2EC; border-radius: 20px; padding: 24px 40px; }
+  .brand { margin-top: 56px; display: flex; align-items: center; gap: 18px; font-size: 48px; font-weight: 800; color: #F5F2EC; }
 
   #flash { position: absolute; inset: 0; background: #FFF6D6; opacity: 0; pointer-events: none; }
-  #bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 0; background: #E0A93B; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 14px; width: 0; background: #E0A93B; }
 
   #replay { position: fixed; right: 24px; bottom: 24px; z-index: 5; font: inherit; font-size: 18px; font-weight: 800; color: #151612;
     background: #F5F2EC; border: 0; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
@@ -55,30 +56,30 @@
 </style>
 </head>
 <body>
-<div id="stage" role="img" aria-label="15초 홍보 영상: 안양 시장 반쪽 장보기. 안양 남부시장, 안양 중앙시장, 관양시장. 예상 비용 약 28,000원(예시). 지금 떠나세요.">
+<div id="stage" role="img" aria-label="15초 쇼츠 홍보 영상: 안양 시장 반쪽 장보기. 안양 남부시장, 안양 중앙시장, 관양시장. 예상 비용 약 28,000원(예시). 지금 떠나세요.">
   <!-- 0~2초: 제목 -->
   <div class="layer" id="sTitle">
     <div class="eyebrow" id="tEye">반쪽장터 × 안양 하루 코스</div>
-    <div class="title" id="tMain" style="margin-top:24px">안양 시장<br><span class="hl">반쪽 장보기</span></div>
+    <div class="title" id="tMain" style="margin-top:36px">안양 시장<br><span class="hl">반쪽<br>장보기</span></div>
   </div>
   <!-- 2~8초: 추천 장소 3곳 -->
-  <div class="layer" id="p1"><div class="num">01</div><div class="place">안양 남부시장</div><div class="sub">채소·과일을 반 단위로</div></div>
-  <div class="layer" id="p2"><div class="num">02</div><div class="place">안양 중앙시장</div><div class="sub">반찬 조금 + 시장 점심</div></div>
-  <div class="layer" id="p3"><div class="num">03</div><div class="place">관양시장</div><div class="sub">양념·간식 소량으로</div></div>
+  <div class="layer" id="p1"><div class="num">01</div><div class="place">안양<br>남부시장</div><div class="sub">채소·과일을 반 단위로</div></div>
+  <div class="layer" id="p2"><div class="num">02</div><div class="place">안양<br>중앙시장</div><div class="sub">반찬 조금 + 시장 점심</div></div>
+  <div class="layer" id="p3"><div class="num">03</div><div class="place">관양<br>시장</div><div class="sub">양념·간식 소량으로</div></div>
   <div class="layer" id="recap">
-    <div class="recap-h">하루에 3곳, 딱 필요한 만큼만</div>
+    <div class="recap-h">하루에 3곳,<br>딱 필요한 만큼만</div>
     <div class="recap"><div id="r1"><span>01</span>안양 남부시장</div><div id="r2"><span>02</span>안양 중앙시장</div><div id="r3"><span>03</span>관양시장</div></div>
   </div>
   <!-- 8~12초: 예상 비용 카운트업 -->
   <div class="layer" id="sCost">
     <div class="cost-label">하루 예상 비용</div>
     <div class="cost"><span id="costNum">0</span><small>원</small></div>
-    <div class="cost-note" id="costNote">약 5시간 코스 · <b>예시 금액</b></div>
+    <div class="cost-note" id="costNote">약 5시간 코스<br><b>예시 금액</b></div>
   </div>
   <!-- 12~15초: 마무리 -->
   <div class="layer" id="sGo">
-    <div class="go" id="goText">지금 <span class="hl">떠나세요</span></div>
-    <div class="url" id="goUrl">anyumi4976-ship-it.github.io/-banjjogi-game/market</div>
+    <div class="go" id="goText">지금<br><span class="hl">떠나세요</span></div>
+    <div class="url" id="goUrl">anyumi4976-ship-it.github.io<br>/-banjjogi-game/market</div>
     <div class="brand" id="goBrand">
       <svg width="56" height="56" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="#F5F2EC" stroke="#F5F2EC" stroke-width="2"/><path d="M14 1.5 A12.5 12.5 0 0 0 14 26.5 Z" fill="#6B7A4F"/></svg>
       반쪽장터
@@ -98,9 +99,9 @@
 
   // 화면 크기에 맞춰 16:9 무대 크기 조절
   function fit() {
-    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    var s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
     stage.style.transform = 'scale(' + s + ')';
-    stage.style.margin = ((1080 * s - 1080) / 2) + 'px ' + ((1920 * s - 1920) / 2) + 'px';
+    stage.style.margin = ((1920 * s - 1920) / 2) + 'px ' + ((1080 * s - 1080) / 2) + 'px';
   }
   window.addEventListener('resize', fit); fit();
 
@@ -123,7 +124,7 @@
     var o = Math.min(pin * 1.2, 1) * (1 - pout);
     var tf;
     if (kind === 'zoom') tf = 'scale(' + (1.7 - 0.7 * pin + 0.15 * pout) + ')';
-    else if (kind === 'slide') tf = 'translateX(' + ((1 - pin) * 1100 - pout * 600) + 'px)';
+    else if (kind === 'slide') tf = 'translateX(' + ((1 - pin) * 900 - pout * 500) + 'px)';
     else tf = 'translate(' + shake(t, a + 0.15, 0.5, 26) + 'px,' + shake(t, a + 0.15, 0.5, 10) + 'px) scale(' + (1.25 - 0.25 * pin) + ')';
     set(el, o, tf);
   }
@@ -154,7 +155,7 @@
       set($('recap'), 1 - seg(t, 7.85, 8));
       ['r1', 'r2', 'r3'].forEach(function (id, i) {
         var q = easeOut(seg(t, 6.55 + i * 0.18, 6.85 + i * 0.18));
-        set($(id), q, 'translateX(' + (1 - q) * -160 + 'px)');
+        set($(id), q, 'translateX(' + (1 - q) * -140 + 'px)');
       });
     } else set($('recap'), 0);
 
