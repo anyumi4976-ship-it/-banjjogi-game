@@ -173,6 +173,11 @@
     '남은 반쪽 활용까지 한 세트': ['to using the other half, all in one set', '到剩下一半的用法，一套搞定', '残り半分の活用までワンセット'],
     '시든 채소와 폭탄, 전남친을 피해': ['Dodge wilted veggies, bombs and the ex —', '避开蔫菜、炸弹和前男友，', 'しなびた野菜、爆弾、元カレをよけて、'],
     '반쪽이만 골라 잡으세요.': ['catch only the Banjjogi!', '只抓半半！', 'バンチョギだけをつかまえよう！'],
+    '안양 시장 반쪽 장보기 하루 코스': ['A day of half-size shopping at Anyang markets', '安阳市场"买一半"一日游', '安養の市場で半分買い 1日コース'],
+    '남부시장 → 중앙시장 → 관양시장,': ['Nambu Market → Jungang Market → Gwanyang Market,', '南部市场 → 中央市场 → 冠阳市场，', '南部市場 → 中央市場 → 冠陽市場、'],
+    '딱 필요한 만큼만 사는 하루 여행.': ['a day trip buying just what you need.', '只买刚好需要的一日旅行。', '必要な分だけ買う1日旅。'],
+    '관광 페이지 보기': ['See the tour page', '查看旅游页面', '観光ページを見る'],
+    '홍보 영상 보기 ▶': ['Watch the promo ▶', '观看宣传视频 ▶', 'PR動画を見る ▶'],
     '확인': ['OK', '确定', 'OK']
   };
 
@@ -279,7 +284,7 @@
     : null;
   function revealSetup() {
     if (!io) return;
-    document.querySelectorAll('#about > div > *, #how > *, #shop > div > *, #cards > *, #game > div > *').forEach(function (el) {
+    document.querySelectorAll('#about > div > *, #how > *, #shop > div > *, #cards > *, #tour > div > *, #game > div > *').forEach(function (el) {
       if (el.classList.contains('rv')) return;
       var r = el.getBoundingClientRect();
       if (r.top < window.innerHeight * 0.9) return; // 첫 화면에 보이는 건 그대로

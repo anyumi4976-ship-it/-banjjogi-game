@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15초 홍보 영상 · 안양 시장 반쪽 장보기</title>
+<meta name="theme-color" content="#151612">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0E0F0C; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center;
+    font-family: Pretendard, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+
+  /* 16:9 무대: 1920×1080을 화면에 맞게 줄이고 늘림 */
+  #stage { position: relative; width: 1920px; height: 1080px; flex: none; overflow: hidden; transform-origin: center center;
+    background: radial-gradient(ellipse at 50% 55%, #2A3021 0%, #171913 55%, #0F100D 100%); color: #F5F2EC; }
+  .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; will-change: transform, opacity; }
+
+  .eyebrow { font-size: 40px; font-weight: 700; letter-spacing: .12em; color: #C9D3B4; }
+  .title { font-size: 260px; font-weight: 900; line-height: 1.02; letter-spacing: -0.04em; }
+  .title .hl { color: #E0A93B; }
+
+  .num { font-size: 64px; font-weight: 900; color: #E0A93B; letter-spacing: .02em; }
+  .place { font-size: 230px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
+  .sub { margin-top: 28px; font-size: 56px; font-weight: 700; color: #C9D3B4; }
+  .pill { display: inline-block; margin-top: 36px; font-size: 44px; font-weight: 800; color: #151612; background: #E0A93B; border-radius: 999px; padding: 14px 40px; }
+
+  .recap-h { font-size: 56px; font-weight: 800; color: #C9D3B4; margin-bottom: 40px; }
+  .recap { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  .recap div { font-size: 120px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; opacity: 0; }
+  .recap span { color: #E0A93B; font-size: 72px; margin-right: 28px; vertical-align: 18px; }
+
+  .cost-label { font-size: 64px; font-weight: 800; color: #C9D3B4; }
+  .cost { font-size: 300px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .cost small { font-size: 140px; margin-left: 12px; }
+  .cost-note { margin-top: 20px; font-size: 52px; font-weight: 700; color: #C9D3B4; }
+  .cost-note b { color: #E0A93B; }
+
+  .go { font-size: 250px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.05; }
+  .go .hl { color: #E0A93B; }
+  .url { margin-top: 48px; font-size: 46px; font-weight: 700; color: #151612; background: #F5F2EC; border-radius: 16px; padding: 18px 36px; }
+  .brand { margin-top: 36px; display: flex; align-items: center; gap: 18px; font-size: 48px; font-weight: 800; color: #F5F2EC; }
+
+  #flash { position: absolute; inset: 0; background: #FFF6D6; opacity: 0; pointer-events: none; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 10px; width: 0; background: #E0A93B; }
+
+  #replay { position: fixed; right: 24px; bottom: 24px; z-index: 5; font: inherit; font-size: 18px; font-weight: 800; color: #151612;
+    background: #F5F2EC; border: 0; border-radius: 999px; padding: 14px 24px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  #replay:hover { background: #E0A93B; }
+  #back { position: fixed; left: 24px; bottom: 24px; z-index: 5; font-size: 16px; font-weight: 700; color: #C9D3B4; text-decoration: none;
+    border: 1px solid #4A5238; border-radius: 999px; padding: 12px 20px; }
+  body.rec #replay, body.rec #back { display: none; }
+</style>
+</head>
+<body>
+<div id="stage" role="img" aria-label="15초 홍보 영상: 안양 시장 반쪽 장보기. 안양 남부시장, 안양 중앙시장, 관양시장. 예상 비용 약 28,000원(예시). 지금 떠나세요.">
+  <!-- 0~2초: 제목 -->
+  <div class="layer" id="sTitle">
+    <div class="eyebrow" id="tEye">반쪽장터 × 안양 하루 코스</div>
+    <div class="title" id="tMain" style="margin-top:24px">안양 시장<br><span class="hl">반쪽 장보기</span></div>
+  </div>
+  <!-- 2~8초: 추천 장소 3곳 -->
+  <div class="layer" id="p1"><div class="num">01</div><div class="place">안양 남부시장</div><div class="sub">채소·과일을 반 단위로</div></div>
+  <div class="layer" id="p2"><div class="num">02</div><div class="place">안양 중앙시장</div><div class="sub">반찬 조금 + 시장 점심</div></div>
+  <div class="layer" id="p3"><div class="num">03</div><div class="place">관양시장</div><div class="sub">양념·간식 소량으로</div></div>
+  <div class="layer" id="recap">
+    <div class="recap-h">하루에 3곳, 딱 필요한 만큼만</div>
+    <div class="recap"><div id="r1"><span>01</span>안양 남부시장</div><div id="r2"><span>02</span>안양 중앙시장</div><div id="r3"><span>03</span>관양시장</div></div>
+  </div>
+  <!-- 8~12초: 예상 비용 카운트업 -->
+  <div class="layer" id="sCost">
+    <div class="cost-label">하루 예상 비용</div>
+    <div class="cost"><span id="costNum">0</span><small>원</small></div>
+    <div class="cost-note" id="costNote">약 5시간 코스 · <b>예시 금액</b></div>
+  </div>
+  <!-- 12~15초: 마무리 -->
+  <div class="layer" id="sGo">
+    <div class="go" id="goText">지금 <span class="hl">떠나세요</span></div>
+    <div class="url" id="goUrl">anyumi4976-ship-it.github.io/-banjjogi-game/market</div>
+    <div class="brand" id="goBrand">
+      <svg width="56" height="56" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="#F5F2EC" stroke="#F5F2EC" stroke-width="2"/><path d="M14 1.5 A12.5 12.5 0 0 0 14 26.5 Z" fill="#6B7A4F"/></svg>
+      반쪽장터
+    </div>
+  </div>
+  <div id="flash"></div>
+  <div id="bar"></div>
+</div>
+<a id="back" href="./tour.html">← 관광 페이지</a>
+<button id="replay" type="button">↻ 다시보기</button>
+
+<script>
+(function () {
+  var DURATION = 15;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+
+  // 화면 크기에 맞춰 16:9 무대 크기 조절
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.margin = ((1080 * s - 1080) / 2) + 'px ' + ((1920 * s - 1920) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // 도우미
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var easeBack = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  function set(el, o, tf) { el.style.opacity = o; el.style.transform = tf || 'none'; }
+  function shake(t, a, len, amp) { // a초부터 len초 동안 흔들림
+    var p = seg(t, a, a + len);
+    if (p <= 0 || p >= 1) return 0;
+    return Math.sin(p * Math.PI * 9) * amp * (1 - p);
+  }
+  // 한 장소 장면: 들어오기(in) 효과만 다르게
+  function place(el, t, a, b, kind) {
+    if (t < a || t >= b) { set(el, 0); return; }
+    var pin = easeOut(seg(t, a, a + 0.35));
+    var pout = seg(t, b - 0.12, b);
+    var o = Math.min(pin * 1.2, 1) * (1 - pout);
+    var tf;
+    if (kind === 'zoom') tf = 'scale(' + (1.7 - 0.7 * pin + 0.15 * pout) + ')';
+    else if (kind === 'slide') tf = 'translateX(' + ((1 - pin) * 1100 - pout * 600) + 'px)';
+    else tf = 'translate(' + shake(t, a + 0.15, 0.5, 26) + 'px,' + shake(t, a + 0.15, 0.5, 10) + 'px) scale(' + (1.25 - 0.25 * pin) + ')';
+    set(el, o, tf);
+  }
+
+  var eye = $('tEye'), main = $('tMain'), flash = $('flash'), bar = $('bar');
+  var costNum = $('costNum'), costNote = $('costNote');
+  var goText = $('goText'), goUrl = $('goUrl'), goBrand = $('goBrand');
+
+  // t초일 때의 화면을 그림 (같은 t면 언제나 같은 화면)
+  function render(t) {
+    bar.style.width = (clamp(t / DURATION) * 100) + '%';
+
+    // 0~2초: 제목이 화면을 가득 채우며 쾅
+    if (t < 2) {
+      var p = seg(t, 0, 0.4);
+      var out = seg(t, 1.82, 2);
+      set($('sTitle'), (p > 0 ? 1 : 0) * (1 - out),
+        'translate(' + shake(t, 0.4, 0.35, 30) + 'px,' + shake(t, 0.4, 0.35, 14) + 'px) scale(' + ((3.2 - 2.2 * easeBack(p)) * (1 + out * 0.4)) + ')');
+      set(eye, easeOut(seg(t, 0.55, 0.85)), 'translateY(' + (1 - easeOut(seg(t, 0.55, 0.85))) * 30 + 'px)');
+      main.style.opacity = 1;
+    } else set($('sTitle'), 0);
+
+    // 2~8초: 장소 3곳이 1.5초씩 (확대 / 슬라이드 / 흔들림), 그리고 한눈에 정리
+    place($('p1'), t, 2.0, 3.5, 'zoom');
+    place($('p2'), t, 3.5, 5.0, 'slide');
+    place($('p3'), t, 5.0, 6.5, 'shake');
+    if (t >= 6.5 && t < 8) {
+      set($('recap'), 1 - seg(t, 7.85, 8));
+      ['r1', 'r2', 'r3'].forEach(function (id, i) {
+        var q = easeOut(seg(t, 6.55 + i * 0.18, 6.85 + i * 0.18));
+        set($(id), q, 'translateX(' + (1 - q) * -160 + 'px)');
+      });
+    } else set($('recap'), 0);
+
+    // 8~12초: 예상 비용 0원 → 28,000원 카운트업
+    if (t >= 8 && t < 12) {
+      var cin = easeOut(seg(t, 8, 8.3));
+      set($('sCost'), cin * (1 - seg(t, 11.85, 12)), 'scale(' + (1.15 - 0.15 * cin) + ')');
+      var n = Math.round(28000 * easeOut(seg(t, 8.3, 10.8)) / 100) * 100;
+      costNum.textContent = n.toLocaleString('ko-KR');
+      var done = seg(t, 10.8, 11.0);
+      costNum.parentNode.style.color = done > 0 ? '#E0A93B' : '#F5F2EC';
+      costNum.parentNode.style.transform = 'scale(' + (1 + 0.08 * Math.sin(done * Math.PI)) + ')';
+      set(costNote, easeOut(seg(t, 10.9, 11.3)), 'translateY(' + (1 - easeOut(seg(t, 10.9, 11.3))) * 24 + 'px)');
+    } else set($('sCost'), 0);
+
+    // 12~15초: "지금 떠나세요" + 홈페이지 주소가 선명하게 남음
+    if (t >= 12) {
+      set($('sGo'), 1);
+      var g = seg(t, 12, 12.35);
+      set(goText, g > 0 ? 1 : 0, 'translate(' + shake(t, 12.35, 0.3, 22) + 'px,0) scale(' + (2.6 - 1.6 * easeBack(g)) + ')');
+      var u = easeOut(seg(t, 12.7, 13.1));
+      set(goUrl, u, 'translateY(' + (1 - u) * 40 + 'px)');
+      var br = easeOut(seg(t, 13.0, 13.4));
+      set(goBrand, br, 'translateY(' + (1 - br) * 40 + 'px)');
+    } else set($('sGo'), 0);
+
+    // 쾅 하는 순간의 번쩍임
+    var f = Math.max(1 - seg(t, 0.4, 0.75), 0) * (t >= 0.4 ? 1 : 0) +
+            Math.max(1 - seg(t, 12.35, 12.65), 0) * (t >= 12.35 ? 1 : 0) +
+            Math.max(1 - seg(t, 2.0, 2.2), 0) * (t >= 2.0 ? 0.35 : 0) +
+            Math.max(1 - seg(t, 3.5, 3.7), 0) * (t >= 3.5 ? 0.35 : 0) +
+            Math.max(1 - seg(t, 5.0, 5.2), 0) * (t >= 5.0 ? 0.35 : 0);
+    flash.style.opacity = Math.min(f, 0.85);
+  }
+
+  // 재생
+  var start = 0, raf = 0;
+  function loop(now) {
+    var t = (now - start) / 1000;
+    render(Math.min(t, DURATION));
+    if (t < DURATION) raf = requestAnimationFrame(loop);
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    start = performance.now();
+    raf = requestAnimationFrame(loop);
+  }
+  $('replay').addEventListener('click', play);
+
+  // 녹화용: ?rec=1 이면 버튼 숨기고 자동재생 대신 시간 지정으로 그림
+  var rec = /[?&]rec=1/.test(location.search);
+  if (rec) { document.body.classList.add('rec'); window.__seek = render; render(0); }
+  else {
+    render(0);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(play); else play();
+  }
+})();
+</script>
+</body>
+</html>
