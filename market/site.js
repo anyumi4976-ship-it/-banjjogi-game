@@ -173,6 +173,7 @@
     '남은 반쪽 활용까지 한 세트': ['to using the other half, all in one set', '到剩下一半的用法，一套搞定', '残り半分の活用までワンセット'],
     '시든 채소와 폭탄, 전남친을 피해': ['Dodge wilted veggies, bombs and the ex —', '避开蔫菜、炸弹和前男友，', 'しなびた野菜、爆弾、元カレをよけて、'],
     '반쪽이만 골라 잡으세요.': ['catch only the Banjjogi!', '只抓半半！', 'バンチョギだけをつかまえよう！'],
+    '반쪽장터 브랜드 영상': ['Half Market brand film', '半份市场品牌视频', 'ハーフ市場 ブランド動画'],
     '확인': ['OK', '确定', 'OK']
   };
 
@@ -254,6 +255,7 @@
     mountPicker();
     revealSetup();
     hsEnsure();
+    adVideo();
   });
 
   // ── 언어 선택 버튼 ──
@@ -301,6 +303,7 @@
     applyAll();
     hsShow(0);
     hsTimer();
+    adVideo();
     mountPicker();
     revealSetup();
     obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
@@ -351,6 +354,24 @@
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { hsShow(hs.i + (dx < 0 ? 1 : -1)); hsTimer(); }
   });
   document.addEventListener('pointercancel', function () { sx = sy = null; });
+
+
+  // ── 하단 광고 영상: 소리 끄고, 화면에 보일 때만 반복 재생 ──
+  var adIO = null;
+  function adVideo() {
+    var v = document.querySelector('#brand-film video');
+    if (!v || v.__ready) return;
+    v.__ready = true;
+    v.muted = true; v.defaultMuted = true; v.setAttribute('muted', '');
+    v.loop = true; v.playsInline = true; v.setAttribute('playsinline', '');
+    var tryPlay = function () { var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    if ('IntersectionObserver' in window) {
+      adIO = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) tryPlay(); else v.pause(); });
+      }, { threshold: 0.25 });
+      adIO.observe(v);
+    } else tryPlay();
+  }
 
   // 홈페이지 화면이 다 만들어진 뒤(data-dc-tpl 생김)에 시작
   var tries = 0;
