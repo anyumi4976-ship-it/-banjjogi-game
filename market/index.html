@@ -17,32 +17,50 @@ body{margin:0;background:#F5F2EC;color:#2B2B2B;font-family:Pretendard,"Apple SD 
 a{color:#6B7A4F;text-decoration:none}
 a:hover{color:#4F5B39}
 *{box-sizing:border-box}
+body{word-break:keep-all;overflow-wrap:break-word}
+img{max-width:100%}
+/* ── 휴대폰 화면 ── */
+@media (max-width:720px){
+  .hdr-in{flex-wrap:wrap;gap:10px 12px!important;padding:10px 16px!important}
+  .hdr-logo span{white-space:nowrap}
+  .hdr-cart{margin-left:auto;padding:7px 14px!important}
+  .hdr-nav{order:3;width:100%;margin-left:0!important;flex-wrap:nowrap!important;gap:18px!important;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;white-space:nowrap;padding:2px 0 4px}
+  .hdr-nav::-webkit-scrollbar{display:none}
+  .hdr-nav a{flex:none;font-size:15px}
+  #top,#how,#cards,#about > div,#shop > div,#game > div{padding:56px 20px!important}
+  #cards > div:nth-child(2) > div{aspect-ratio:auto!important;min-height:200px}
+  .pay-grid button{flex-direction:column;gap:6px!important;font-size:13px!important;padding:12px 4px!important}
+  .modal-box{padding:22px!important}
+  h1{font-size:38px!important}
+  h2{font-size:30px!important}
+}
 </style>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F5F2EC"></rect><circle cx="50" cy="50" r="20" fill="none" stroke="#6B7A4F" stroke-width="4"></circle><path d="M50 30a20 20 0 0 0 0 40z" fill="#6B7A4F"></path></svg></template>
 </helmet>
-<div style="min-height:100vh;background:#F5F2EC;color:#2B2B2B;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
+<div style="min-height:100vh;overflow-x:clip;background:#F5F2EC;color:#2B2B2B;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
 
 <header style="position:sticky;top:0;z-index:20;background:rgba(245,242,236,0.92);backdrop-filter:blur(8px);border-bottom:1px solid #E3DED3;">
-  <div style="max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px;">
-    <a href="#top" style="display:flex;align-items:center;gap:10px;color:#2B2B2B;">
+  <div class="hdr-in" style="max-width:1120px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:24px;">
+    <a href="#top" class="hdr-logo" style="display:flex;align-items:center;gap:10px;color:#2B2B2B;flex:none;">
       <div style="width:28px;height:28px;border-radius:50%;border:2px solid #6B7A4F;background:linear-gradient(90deg,#6B7A4F 50%,transparent 50%);"></div>
       <span style="font-weight:800;font-size:18px;letter-spacing:-0.02em;">반쪽장터</span>
     </a>
-    <nav style="display:flex;gap:20px;margin-left:auto;font-size:14px;flex-wrap:wrap;">
+    <nav class="hdr-nav" style="display:flex;gap:20px;margin-left:auto;font-size:14px;flex-wrap:wrap;">
       <a href="#about" style="color:#2B2B2B;">소개</a>
       <a href="#how" style="color:#2B2B2B;">사는 법</a>
       <a href="#shop" style="color:#2B2B2B;">상품</a>
       <a href="#cards" style="color:#2B2B2B;">카드뉴스</a>
       <a href="#game" style="color:#2B2B2B;">게임</a>
     </nav>
-    <button onClick="{{ openCart }}" style="display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;border:1px solid #2B2B2B;background:#2B2B2B;color:#F5F2EC;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;">
+    <button onClick="{{ openCart }}" class="hdr-cart" style="display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0;border:1px solid #2B2B2B;background:#2B2B2B;color:#F5F2EC;border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;">
       장바구니
       <span style="min-width:22px;height:22px;border-radius:999px;background:#F5F2EC;color:#2B2B2B;font-size:12px;display:grid;place-items:center;padding:0 6px;">{{ cartCount }}</span>
     </button>
   </div>
 </header>
 
-<section id="top" style="max-width:1120px;margin:0 auto;padding:72px 24px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:48px;align-items:center;">
+<section id="top" style="max-width:1120px;margin:0 auto;padding:72px 24px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:48px;align-items:center;">
   <div style="display:flex;flex-direction:column;gap:20px;">
     <div style="font-size:14px;color:#6B7A4F;font-weight:600;letter-spacing:0.04em;">HALF MARKET</div>
     <h1 style="margin:0;font-size:clamp(40px,6vw,64px);line-height:1.1;letter-spacing:-0.035em;font-weight:800;text-wrap:pretty;">반만 필요한데,<br>한 통을 샀습니다.</h1>
@@ -59,7 +77,7 @@ a:hover{color:#4F5B39}
 </section>
 
 <section id="about" style="background:#fff;border-top:1px solid #E3DED3;border-bottom:1px solid #E3DED3;">
-  <div style="max-width:1120px;margin:0 auto;padding:72px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:48px;">
+  <div style="max-width:1120px;margin:0 auto;padding:72px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:48px;">
     <div style="display:flex;flex-direction:column;gap:16px;">
       <div style="font-size:13px;color:#6B7A4F;font-weight:700;">ABOUT</div>
       <h2 style="margin:0;font-size:36px;letter-spacing:-0.03em;line-height:1.25;">혼자 사는 장보기는<br>늘 남습니다.</h2>
@@ -87,7 +105,7 @@ a:hover{color:#4F5B39}
     <div style="font-size:13px;color:#6B7A4F;font-weight:700;">HOW TO</div>
     <h2 style="margin:0;font-size:36px;letter-spacing:-0.03em;">반쪽으로 사는 3가지 방법</h2>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;">
     <div style="background:#fff;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:20px;">
       <div style="font-size:40px;font-weight:800;color:#6B7A4F;line-height:1;">01</div>
       <div style="font-size:19px;font-weight:700;">소포장·낱개 코너 찾기</div>
@@ -101,7 +119,7 @@ a:hover{color:#4F5B39}
       <div style="font-size:19px;font-weight:700;">사 온 날 바로 소분 보관</div>
     </div>
   </div>
-  <div style="background:#6B7A4F;color:#fff;border-radius:16px;padding:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;align-items:center;">
+  <div style="background:#6B7A4F;color:#fff;border-radius:16px;padding:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px;align-items:center;">
     <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;">예시: 양배추 반 통</div>
     <div style="font-size:16px;line-height:1.7;">심지를 도려내고 젖은 키친타월을 채운 뒤 랩으로 감싸 냉장 보관. 반쪽장터 — 딱 필요한 만큼만.</div>
   </div>
@@ -116,7 +134,7 @@ a:hover{color:#4F5B39}
       </div>
       <div style="font-size:13px;color:#8A867E;">가상 상점 · 가격과 구성은 예시입니다</div>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;">
       <sc-for list="{{ products }}" as="p" hint-placeholder-count="4">
         <div style="background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;">
           <div style="position:relative;aspect-ratio:4/3;background:#F5F2EC;border-bottom:1px solid #EDE8DE;">
@@ -142,7 +160,7 @@ a:hover{color:#4F5B39}
     <div style="font-size:13px;color:#6B7A4F;font-weight:700;">CARD NEWS</div>
     <h2 style="margin:0;font-size:36px;letter-spacing:-0.03em;">첫 콘텐츠 4컷</h2>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;">
     <div style="aspect-ratio:1;background:#6B7A4F;color:#fff;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">
       <div style="font-size:12px;opacity:0.85;">1 / 4</div>
       <div style="font-size:24px;font-weight:800;line-height:1.3;letter-spacing:-0.02em;">반만 필요한데, 한 통을 샀습니다.</div>
@@ -193,7 +211,7 @@ a:hover{color:#4F5B39}
 
 <sc-if value="{{ isChoice }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ close }}" style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
-    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:20px;">
+    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:20px;">
       <div style="display:flex;flex-direction:column;gap:6px;">
         <div style="font-size:13px;color:#8A867E;">선택한 상품</div>
         <div style="font-size:20px;font-weight:800;">{{ choice.name }}</div>
@@ -210,7 +228,7 @@ a:hover{color:#4F5B39}
 
 <sc-if value="{{ isCart }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ close }}" style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
-    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:20px;">
+    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="font-size:22px;font-weight:800;">장바구니</div>
         <button onClick="{{ close }}" style="border:none;background:none;font:inherit;font-size:14px;color:#8A867E;cursor:pointer;">닫기</button>
@@ -246,7 +264,7 @@ a:hover{color:#4F5B39}
 
 <sc-if value="{{ isCheckout }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ close }}" style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
-    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:20px;">
+    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:20px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="font-size:22px;font-weight:800;">결제</div>
         <button onClick="{{ back }}" style="border:none;background:none;font:inherit;font-size:14px;color:#8A867E;cursor:pointer;">이전으로</button>
@@ -260,7 +278,7 @@ a:hover{color:#4F5B39}
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:13px;color:#8A867E;font-weight:600;">결제 수단</div>
-        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
+        <div class="pay-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">
           <sc-for list="{{ payMethods }}" as="m" hint-placeholder-count="3">
             <button onClick="{{ m.select }}" style="display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid {{ m.border }};background:{{ m.bg }};color:#2B2B2B;border-radius:12px;padding:13px 6px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;">
               <span style="width:16px;height:16px;border-radius:50%;border:1.5px solid {{ m.border }};display:grid;place-items:center;flex-shrink:0;"><span style="width:8px;height:8px;border-radius:50%;background:{{ m.dot }};"></span></span>{{ m.label }}
@@ -293,7 +311,7 @@ a:hover{color:#4F5B39}
 
 <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ close }}" style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
-    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;padding:36px 28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;">
+    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:36px 28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;">
       <div style="width:56px;height:56px;border-radius:50%;border:3px solid #6B7A4F;background:linear-gradient(90deg,#6B7A4F 50%,transparent 50%);"></div>
       <div style="font-size:20px;font-weight:800;">주문이 접수되었습니다</div>
       <div style="font-size:14px;color:#55524C;line-height:1.6;">{{ doneText }}</div>
