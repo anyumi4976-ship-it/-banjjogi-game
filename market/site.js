@@ -142,6 +142,37 @@
       '使用手机小额支付。点击支付后将进行手机验证。',
       '携帯キャリア決済で支払います。支払うを押すと携帯認証が始まります。'],
     '주문이 접수되었습니다': ['Your order has been placed', '订单已提交', 'ご注文を受け付けました'],
+    '필요한 만큼만 사는 장보기.': ['Grocery shopping for just what you need.', '只买需要的量。', '必要な分だけ買う買い物。'],
+    '소분 · 소포장 · 보관 팁.': ['Portioning · small packs · storage tips.', '分装 · 小包装 · 保存小贴士。', '小分け · 少量パック · 保存のコツ。'],
+    '대용량은 다 못 먹고, 소량은 비싸 보입니다.': ['Big packs go uneaten, small ones look pricey.', '大包装吃不完，小包装又显得贵。', '大容量は食べきれず、少量は割高に見えます。'],
+    '필요한 만큼을 기준으로 장보는 법을 다룹니다.': ['We show how to shop by what you actually need.', '我们介绍以需要量为标准的购物方法。', '必要な分を基準にした買い方を紹介します。'],
+    '장을 보면 늘 남겨서 버리는': ['People who always end up throwing food away —', '买菜总是剩下扔掉的', '買い物をするといつも余らせて捨ててしまう'],
+    '자취 1~3년 차 20대 1인 가구': ['20-somethings living alone for 1–3 years', '独居1~3年的20多岁单身人士', 'ひとり暮らし1〜3年目の20代'],
+    '한 번에 한 품목만': ['One item at a time', '一次只讲一种食材', '一度にひと品目だけ'],
+    '사는 법 · 보관법 · 남은 반쪽 활용까지 한 세트': ['How to buy · store · use the other half, all in one set', '购买 · 保存 · 剩下一半的用法，一套搞定', '買い方 · 保存法 · 残り半分の活用までワンセット'],
+    '훈계 없는 담백한 톤': ['A plain tone, no lecturing', '不说教的简洁语气', 'お説教なしのあっさりトーン'],
+    '심지를 도려내고 젖은 키친타월을 채운 뒤': ['Cut out the core, fill it with a damp paper towel,', '挖掉菜心，塞入湿厨房纸，', '芯をくり抜き、濡らしたキッチンペーパーを詰めて'],
+    '랩으로 감싸 냉장 보관.': ['wrap it and refrigerate.', '用保鲜膜包好冷藏保存。', 'ラップで包み冷蔵保存。'],
+    '반쪽장터 — 딱 필요한 만큼만.': ['Half Market — just what you need.', '半份市场——只要刚好需要的量。', 'ハーフ市場 — 必要な分だけ。'],
+    '반쪽으로 사는': ['3 ways to buy', '买一半的', '半分で買う'],
+    '3가지 방법': ['by the half', '3种方法', '3つの方法'],
+    '한 판에 20 · 30 · 40점을 넘기면 등급별 할인 쿠폰,': ['Score 20 · 30 · 40 in one round for a tiered discount coupon,', '一局超过20 · 30 · 40分可获得等级折扣券，', '1回で20 · 30 · 40点を超えるとランク別割引クーポン、'],
+    '레벨 5까지 통과하면 배송비 무료 쿠폰을 드려요.': ['and clear level 5 for a free-shipping coupon.', '通过第5关还可获得免运费券。', 'レベル5までクリアすると送料無料クーポンをプレゼント。'],
+    '모든 쿠폰은 수업용 가상 쿠폰입니다': ['All coupons are virtual coupons for class', '所有优惠券均为课程用虚拟优惠券', 'すべて授業用の仮想クーポンです'],
+    '디지털창업실무 중간고사 대체 과제용 가상 채널입니다.': ['This is a virtual channel made for a Digital Start-up Practice class assignment.', '本频道是"数字创业实务"课程作业用的虚拟频道。', '「デジタル創業実務」の課題用の仮想チャンネルです。'],
+    '실제 판매 및 결제는 이루어지지 않습니다.': ['No real sales or payments take place.', '不进行实际销售和支付。', '実際の販売・決済は行われません。'],
+    '대표 이미지는 ChatGPT로 생성한 AI 이미지입니다.': ['Images are AI-generated with ChatGPT.', '图片为ChatGPT生成的AI图片。', '画像はChatGPTで生成したAI画像です。'],
+    '보관법 참고: 농림축산식품부 농식품정보누리 안내 정리글(육아크루, 2026.10.29).': ['Storage tips based on a summary of Korea\'s Ministry of Agriculture food information guide (Yukacrew, 2026.10.29).', '保存方法参考：韩国农林畜产食品部农食品信息指南整理文（育儿Crew，2026.10.29）。', '保存方法の参考：韓国農林畜産食品部の農食品情報案内のまとめ記事（育児クルー、2026.10.29）。'],
+    '대용량은 다 못 먹고,': ['Big packs go uneaten,', '大包装吃不完，', '大容量は食べきれず、'],
+    '소량은 비싸 보입니다.': ['small ones look pricey.', '小包装又显得贵。', '少量は割高に見えます。'],
+    '필요한 만큼을 기준으로': ['We show how to shop', '我们介绍以需要量为标准的', '必要な分を基準にした'],
+    '장보는 법을 다룹니다.': ['by what you actually need.', '购物方法。', '買い方を紹介します。'],
+    '심지를 도려내고': ['Cut out the core,', '挖掉菜心，', '芯をくり抜き、'],
+    '젖은 키친타월을 채운 뒤': ['fill it with a damp paper towel,', '塞入湿厨房纸，', '濡らしたキッチンペーパーを詰めて'],
+    '사는 법 · 보관법부터': ['From how to buy and store', '从购买、保存方法', '買い方 · 保存法から'],
+    '남은 반쪽 활용까지 한 세트': ['to using the other half, all in one set', '到剩下一半的用法，一套搞定', '残り半分の活用までワンセット'],
+    '시든 채소와 폭탄, 전남친을 피해': ['Dodge wilted veggies, bombs and the ex —', '避开蔫菜、炸弹和前男友，', 'しなびた野菜、爆弾、元カレをよけて、'],
+    '반쪽이만 골라 잡으세요.': ['catch only the Banjjogi!', '只抓半半！', 'バンチョギだけをつかまえよう！'],
     '확인': ['OK', '确定', 'OK']
   };
 
@@ -222,6 +253,7 @@
     }
     mountPicker();
     revealSetup();
+    hsEnsure();
   });
 
   // ── 언어 선택 버튼 ──
@@ -267,10 +299,59 @@
 
   function start() {
     applyAll();
+    hsShow(0);
+    hsTimer();
     mountPicker();
     revealSetup();
     obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
   }
+
+  // ── 첫 화면 사진 슬라이드: 3.5초마다 자동, 화살표·점·밀어서 직접 넘기기 ──
+  var SLIDE_MS = 3500;
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hs = { i: 0, t: null };
+  function hsShow(i) {
+    var el = document.querySelector('.hero-show');
+    if (!el) return;
+    var imgs = el.querySelectorAll('img');
+    if (!imgs.length) return;
+    hs.i = ((i % imgs.length) + imgs.length) % imgs.length;
+    el.classList.add('js');
+    imgs.forEach(function (im, k) { im.classList.toggle('on', k === hs.i); });
+    el.querySelectorAll('.hero-dots button').forEach(function (d, k) {
+      d.classList.toggle('on', k === hs.i);
+      d.setAttribute('aria-current', k === hs.i ? 'true' : 'false');
+    });
+  }
+  function hsEnsure() {
+    var el = document.querySelector('.hero-show');
+    if (el && !el.querySelector('img.on')) hsShow(hs.i);
+  }
+  function hsTimer() {
+    clearInterval(hs.t);
+    if (reduced) return;
+    hs.t = setInterval(function () { if (!document.hidden) hsShow(hs.i + 1); }, SLIDE_MS);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.hero-show button');
+    if (!b) return;
+    e.preventDefault();
+    if (b.hasAttribute('data-dir')) hsShow(hs.i + Number(b.getAttribute('data-dir')));
+    else if (b.hasAttribute('data-i')) hsShow(Number(b.getAttribute('data-i')));
+    hsTimer();
+  });
+  var sx = null, sy = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.hero-show') && !e.target.closest('button')) { sx = e.clientX; sy = e.clientY; }
+  });
+  document.addEventListener('pointerup', function (e) {
+    if (sx == null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    sx = sy = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { hsShow(hs.i + (dx < 0 ? 1 : -1)); hsTimer(); }
+  });
+  document.addEventListener('pointercancel', function () { sx = sy = null; });
+
   // 홈페이지 화면이 다 만들어진 뒤(data-dc-tpl 생김)에 시작
   var tries = 0;
   (function wait() {
