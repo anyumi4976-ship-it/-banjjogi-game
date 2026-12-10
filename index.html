@@ -173,7 +173,6 @@
 <body>
   <h1><span>반쪽이</span> 잡기</h1>
   <div class="topbar">
-    <span>누적 <b id="total">0</b>점</span><span class="sep">|</span>
     <span>최고 <b id="best">0</b>점</span><span class="sep">|</span>
     <span id="combo">콤보 <b id="comboN">0</b></span>
     <button id="muteBtn" type="button">🔊 소리 켬</button>
@@ -182,11 +181,11 @@
   <div class="hud">
     <div class="box">
       <div class="label">레벨</div>
-      <div class="value"><span id="level">1</span><small>/10</small></div>
+      <div class="value"><span id="level">1</span><small>/5</small></div>
     </div>
     <div class="box">
       <div class="label">점수 / 목표</div>
-      <div class="value"><span id="score">0</span><small>/<span id="goal">15</span></small></div>
+      <div class="value"><span id="score">0</span><small>/<span id="goal">10</span></small></div>
       <div class="bar"><i id="goalBar" style="width:0%;background:#6B7A4F"></i></div>
     </div>
     <div class="box time" id="timeBox">
@@ -269,20 +268,15 @@
   };
   const svg = (k) => '<svg viewBox="0 0 100 100" aria-hidden="true">' + SVG[k] + '</svg>';
 
-  // ── 레벨 설정 (1~10) ──
+  // ── 레벨 설정 (1~5) ──
   // goal: 통과 점수, maxUp: 동시에 나올 수 있는 최대 개수,
   // gap: 다음 등장까지 평균 간격(ms), stay: 머무는 시간(ms)
   const LEVELS = [
-    { goal: 12, maxUp: 1, gap: 750, stay: 1100 },
-    { goal: 15, maxUp: 2, gap: 700, stay: 1050 },
-    { goal: 18, maxUp: 2, gap: 640, stay: 1000 },
-    { goal: 20, maxUp: 3, gap: 590, stay: 950 },
-    { goal: 22, maxUp: 3, gap: 540, stay: 900 },
-    { goal: 25, maxUp: 3, gap: 490, stay: 850 },
-    { goal: 27, maxUp: 4, gap: 440, stay: 800 },
-    { goal: 30, maxUp: 4, gap: 400, stay: 750 },
-    { goal: 32, maxUp: 5, gap: 360, stay: 700 },
-    { goal: 35, maxUp: 5, gap: 320, stay: 650 }
+    { goal: 10, maxUp: 1, gap: 750, stay: 1100 },
+    { goal: 15, maxUp: 2, gap: 640, stay: 1000 },
+    { goal: 20, maxUp: 3, gap: 540, stay: 900 },
+    { goal: 25, maxUp: 4, gap: 440, stay: 800 },
+    { goal: 30, maxUp: 5, gap: 360, stay: 700 }
   ];
   const MAX_LEVEL = LEVELS.length;
 
@@ -326,21 +320,20 @@
   const BOMB_PENALTY = 3;        // 폭탄: -3점
   const COMBO_START = 3;         // 연속 3번째부터
   const COMBO_POINTS = 2;        // 2점씩
-  const TIERS = [                // 누적 점수별 가상 쿠폰
+  const TIERS = [                // 한 판(30초) 점수별 가상 쿠폰
     { min: 40, cls: 'gold',   name: 'GOLD',   title: '반쪽장터 전 상품 20% 할인', code: 'BANJJOK-GOLD40' },
     { min: 30, cls: 'silver', name: 'SILVER', title: '반쪽장터 전 상품 15% 할인', code: 'BANJJOK-SILVER30' },
     { min: 20, cls: 'bronze', name: 'BRONZE', title: '반쪽장터 전 상품 10% 할인', code: 'BANJJOK-BRONZE20' }
   ];
 
   let bestLevel = 0; // 통과한 최고 레벨
-  try { bestLevel = Number(localStorage.getItem('banjjogiBestLevel')) || 0; } catch (e) {}
-  let bestScore = 0; // 이 기기의 최고 누적 점수
-  try { bestScore = Number(localStorage.getItem('banjjogiBestScore')) || 0; } catch (e) {}
+  try { bestLevel = Math.min(Number(localStorage.getItem('banjjogiBestLevel')) || 0, LEVELS.length); } catch (e) {}
+  let bestScore = 0; // 이 기기의 한 판 최고 점수
+  try { bestScore = Number(localStorage.getItem('banjjogiBestRound')) || 0; } catch (e) {}
   let muted = false;
   try { muted = localStorage.getItem('banjjogiMute') === '1'; } catch (e) {}
-  let total = 0, combo = 0, speedStage = 0;
+  let combo = 0, speedStage = 0;
 
-  const totalEl = document.getElementById('total');
   const bestEl = document.getElementById('best');
   const comboEl = document.getElementById('combo');
   const comboN = document.getElementById('comboN');
@@ -414,7 +407,6 @@
   function setScore(v) {
     score = v;
     updateHud();
-    if (playing && score >= cfg().goal) setTimeout(() => { if (playing) finishLevel(true); }, 250);
   }
 
   function hide(i) {
@@ -465,13 +457,8 @@
     setTimeout(() => p.remove(), 700);
   }
 
-  // 점수는 0 아래로 내려가지 않음. 누적 점수도 같이 바뀜.
-  function addScore(d) {
-    const next = Math.max(0, score + d);
-    total = Math.max(0, total + (next - score));
-    totalEl.textContent = total;
-    setScore(next);
-  }
+  // 점수는 0 아래로 내려가지 않음
+  function addScore(d) { setScore(Math.max(0, score + d)); }
   function hitFx(h) {
     h.el.classList.remove('hitfx'); void h.el.offsetWidth; h.el.classList.add('hitfx');
   }
@@ -568,9 +555,8 @@
     if (remain <= 0) finishLevel(score >= cfg().goal);
   }
 
-  function startLevel(lv, keepTotal) {
+  function startLevel(lv) {
     level = lv;
-    if (!keepTotal) { total = 0; totalEl.textContent = 0; }
     setCombo(0);
     speedStage = 0;
     stopFreeze();
@@ -606,22 +592,21 @@
       try { localStorage.setItem('banjjogiBestLevel', String(bestLevel)); } catch (e) {}
     }
     let newRec = false;
-    if (total > bestScore) {
-      bestScore = total; newRec = true; bestEl.textContent = bestScore;
-      try { localStorage.setItem('banjjogiBestScore', String(bestScore)); } catch (e) {}
+    if (score > bestScore) {
+      bestScore = score; newRec = true; bestEl.textContent = bestScore;
+      try { localStorage.setItem('banjjogiBestRound', String(bestScore)); } catch (e) {}
     }
-    const runOver = !passed || level === MAX_LEVEL;
-    const tierBox = tierHtml(total, runOver);
-    const totalLine = '<p style="margin-top:8px">누적 점수 <b style="color:#2B2B2B">' + total + '점</b>' +
-                      (newRec ? '<span class="newrec">최고 기록!</span>' : '') +
-                      '<br><span style="font-size:13px;color:#8A867E">이 기기 최고 기록 ' + bestScore + '점</span></p>';
+    const tierBox = tierHtml(score);
+    const totalLine = '<p style="margin-top:8px;font-size:14px">' +
+                      (newRec ? '<span class="newrec" style="margin:0 6px 0 0">최고 기록!</span>' : '') +
+                      '이 기기 최고 기록 <b style="color:#2B2B2B">' + bestScore + '점</b></p>';
     const result = '<p>레벨 ' + level + ' 점수</p><div class="big">' + score +
                    '<small style="font-size:20px;color:#8A867E"> / ' + cfg().goal + '</small></div>';
 
     if (passed && level === MAX_LEVEL) {
       card.innerHTML =
         '<h2>장보기 완료!</h2>' +
-        '<p>레벨 10까지 모두 통과했어요!</p>' + result +
+        '<p>레벨 5까지 모두 통과했어요!</p>' + result +
         '<div class="coupon">' +
           '<div class="coupon-title">배송비 무료 쿠폰</div>' +
           '<div class="coupon-code">BANJJOK-FREE</div>' +
@@ -636,8 +621,10 @@
         '이번엔 더 많이, 더 빨리 나와요.</p>' +
         totalLine + tierBox +
         levelMap(level + 1, bestLevel) +
-        '<button id="mainBtn">레벨 ' + (level + 1) + ' 시작</button>';
-      bind('mainBtn', () => startLevel(level + 1, true));
+        '<button id="mainBtn">레벨 ' + (level + 1) + ' 시작</button>' +
+        '<button id="subBtn" class="ghost">레벨 ' + level + ' 다시 하기</button>';
+      bind('mainBtn', () => startLevel(level + 1));
+      bind('subBtn', () => startLevel(level));
     } else {
       card.innerHTML =
         '<h2>레벨 ' + level + ' 실패</h2>' + result +
@@ -650,8 +637,8 @@
     overlay.classList.remove('hidden');
   }
 
-  // 누적 점수 20 / 30 / 40점 등급별 가상 쿠폰
-  function tierHtml(t, runOver) {
+  // 한 판 점수 20 / 30 / 40점 등급별 가상 쿠폰
+  function tierHtml(t) {
     const tier = TIERS.find(x => t >= x.min);
     const next = TIERS.slice().reverse().find(x => t < x.min);
     let html = '';
@@ -664,7 +651,7 @@
               '</div>';
     }
     if (next) {
-      html += '<p class="tier-next">' + (runOver ? '' : '계속하면 ') + (next.min - t) + '점 더 모으면 ' + next.name + ' 쿠폰!</p>';
+      html += '<p class="tier-next">' + (next.min - t) + '점 더 얻으면 ' + next.name + ' 쿠폰!</p>';
     }
     return html;
   }
@@ -677,7 +664,7 @@
       '<li>' + svg(k) + '<b>' + name + '</b><span class="eff ' + cls + '">' + eff + '</span></li>';
     card.innerHTML =
       '<h2>반쪽이 잡기</h2>' +
-      '<p>레벨마다 30초 안에 목표 점수를 넘기세요.<br>레벨 10까지 통과하면 쿠폰을 드려요.</p>' +
+      '<p>30초 동안 반쪽이를 잡아 목표 점수를 넘기세요.<br>레벨 5까지 통과하면 배송비 무료 쿠폰!</p>' +
       '<ul class="rules">' +
         row('banjjogi', '반쪽이', '+1점', 'good') +
         row('cabbage', '시든 배추', '-5점', 'bad') +
@@ -691,7 +678,7 @@
         '· 10초마다 더 빨리 나오고 더 빨리 사라져요.<br>' +
         '· 점수는 0점 아래로 내려가지 않아요.<br>' +
         '· 전남친을 누르면 3초 동안 아무것도 못 하고 시간만 흘러요.<br>' +
-        '· 누적 20 · 30 · 40점마다 다른 쿠폰을 드려요.</p>' +
+        '· 한 판에 20 · 30 · 40점을 넘기면 등급별 쿠폰을 드려요.</p>' +
       '<p style="font-size:13px">레벨별 통과 점수:</p>' +
       levelMap(bestLevel < MAX_LEVEL ? bestLevel + 1 : 1, bestLevel) +
       '<button id="mainBtn">레벨 1 시작</button>' +
