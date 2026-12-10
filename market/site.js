@@ -1,0 +1,280 @@
+/* 반쪽장터 - 언어 선택(한/영/중/일) + 스크롤 등장 효과 */
+(function () {
+  'use strict';
+
+  var LANGS = [
+    { code: 'ko', label: '한국어', html: 'ko' },
+    { code: 'en', label: 'English', html: 'en' },
+    { code: 'zh', label: '中文', html: 'zh-CN' },
+    { code: 'ja', label: '日本語', html: 'ja' }
+  ];
+
+  // 한국어 → [English, 中文, 日本語]
+  var D = {
+    '반쪽장터': ['Half Market', '半份市场', 'ハーフ市場'],
+    '소개': ['About', '介绍', '紹介'],
+    '사는 법': ['How to', '购买方法', '買い方'],
+    '상품': ['Shop', '商品', '商品'],
+    '카드뉴스': ['Card news', '卡片新闻', 'カードニュース'],
+    '게임': ['Game', '游戏', 'ゲーム'],
+    '장바구니': ['Cart', '购物车', 'カート'],
+    '반만 필요한데,': ['I only needed half,', '明明只需要一半，', '半分だけ欲しいのに、'],
+    '한 통을 샀습니다.': ['but bought a whole one.', '却买了一整个。', '丸ごと買ってしまいました。'],
+    '필요한 만큼만 사는 장보기. 소분 · 소포장 · 보관 팁.': [
+      'Grocery shopping for just what you need. Portioning · small packs · storage tips.',
+      '只买需要的量。分装 · 小包装 · 保存小贴士。',
+      '必要な分だけ買う買い物。小分け · 少量パック · 保存のコツ。'],
+    '상품 보기': ['See products', '查看商品', '商品を見る'],
+    '반쪽으로 사는 법': ['How to buy half', '买一半的方法', '半分で買う方法'],
+    'AI 생성 · ChatGPT': ['AI-generated · ChatGPT', 'AI生成 · ChatGPT', 'AI生成 · ChatGPT'],
+    '혼자 사는 장보기는': ['Shopping for one', '一个人买菜', 'ひとり暮らしの買い物は'],
+    '늘 남습니다.': ['always leaves leftovers.', '总是会剩下。', 'いつも余ります。'],
+    '대용량은 다 못 먹고, 소량은 비싸 보입니다. 필요한 만큼을 기준으로 장보는 법을 다룹니다.': [
+      "Big packs go uneaten, small ones look pricey. We show how to shop by what you actually need.",
+      '大包装吃不完，小包装又显得贵。我们介绍以需要量为标准的购物方法。',
+      '大容量は食べきれず、少量は割高に見えます。必要な分を基準にした買い方を紹介します。'],
+    '채널명': ['Channel', '频道名', 'チャンネル名'],
+    '반쪽장터 (Half Market)': ['Half Market (반쪽장터)', '半份市场 (Half Market)', 'ハーフ市場 (Half Market)'],
+    '타깃': ['Target', '目标人群', 'ターゲット'],
+    '장을 보면 늘 남겨서 버리는 자취 1~3년 차 20대 1인 가구': [
+      'People in their 20s living alone for 1–3 years who always end up throwing food away',
+      '独居1~3年、买菜总是剩下扔掉的20多岁单身人士',
+      '買い物をするといつも余らせて捨ててしまう、ひとり暮らし1〜3年目の20代'],
+    '차별점': ['What makes us different', '差异点', '差別化ポイント'],
+    '한 번에 한 품목 · 사는 법과 보관법, 남은 반쪽 활용까지 한 세트 · 훈계 없는 담백한 톤': [
+      'One item at a time · how to buy, store and use the other half, all in one set · a plain tone, no lecturing',
+      '一次一种食材 · 购买、保存到剩下一半的用法一套搞定 · 不说教的简洁语气',
+      '一度にひと品目 · 買い方・保存法・残り半分の活用までワンセット · お説教なしのあっさりトーン'],
+    '반쪽으로 사는 3가지 방법': ['3 ways to buy by the half', '买一半的3种方法', '半分で買う3つの方法'],
+    '소포장·낱개 코너 찾기': ['Look for small-pack and single-item corners', '寻找小包装、单个销售区', '少量パック・バラ売りコーナーを探す'],
+    '반 통·조각 단위 판매처 이용': ['Use stores that sell halves and pieces', '利用按半个、按块销售的商家', '半玉・カット売りのお店を利用する'],
+    '사 온 날 바로 소분 보관': ['Portion and store on the day you buy', '买回当天立即分装保存', '買った日にすぐ小分けして保存'],
+    '예시: 양배추 반 통': ['Example: half a cabbage', '例：半个卷心菜', '例：キャベツ半玉'],
+    '심지를 도려내고 젖은 키친타월을 채운 뒤 랩으로 감싸 냉장 보관. 반쪽장터 — 딱 필요한 만큼만.': [
+      'Cut out the core, fill it with a damp paper towel, wrap it and refrigerate. Half Market — just what you need.',
+      '挖掉菜心，塞入湿厨房纸，用保鲜膜包好冷藏保存。半份市场——只要刚好需要的量。',
+      '芯をくり抜き、濡らしたキッチンペーパーを詰めてラップで包み冷蔵保存。ハーフ市場 — 必要な分だけ。'],
+    '반만 담아 보냅니다': ['We pack just half', '只装一半寄给你', '半分だけ詰めてお届け'],
+    '가상 상점 · 가격과 구성은 예시입니다': ['Virtual shop · prices and items are examples', '虚拟商店 · 价格和组成仅为示例', 'バーチャルショップ · 価格と内容は例です'],
+    '반쪽 채소 박스': ['Half Veggie Box', '半份蔬菜箱', 'ハーフ野菜ボックス'],
+    '양배추 1/2통, 대파 반 단, 양파 2개. 한 주 동안 다 쓰는 양만.': [
+      'Half a cabbage, half a bunch of green onions, 2 onions. Just enough for one week.',
+      '卷心菜1/2个、大葱半捆、洋葱2个。刚好一周用完的量。',
+      'キャベツ1/2玉、長ねぎ半束、玉ねぎ2個。1週間で使い切る量だけ。'],
+    '담기': ['Add', '加入', '追加'],
+    '한 끼 곡물 파우치': ['One-Meal Grain Pouches', '一餐杂粮小袋', '一食分の穀物パウチ'],
+    '잡곡을 한 끼 분량씩 나눠 담은 파우치 7개.': [
+      '7 pouches of mixed grains, each portioned for one meal.',
+      '杂粮按一餐份量分装的小袋7个。',
+      '雑穀を一食分ずつ分けたパウチ7個。'],
+    '반쪽 단백질 박스': ['Half Protein Box', '半份蛋白质箱', 'ハーフたんぱく質ボックス'],
+    '두부 반 모, 달걀 6구, 소분 닭가슴살 2팩.': [
+      'Half a block of tofu, 6 eggs, 2 portioned packs of chicken breast.',
+      '豆腐半块、鸡蛋6个、分装鸡胸肉2包。',
+      '豆腐半丁、卵6個、小分け鶏むね肉2パック。'],
+    '소분 보관 키트': ['Portion Storage Kit', '分装保存套装', '小分け保存キット'],
+    '지퍼백, 소분 용기, 라벨 스티커. 사 온 날 바로 나눠 담기.': [
+      'Zip bags, portion containers and label stickers. Divide it up the day you buy.',
+      '密封袋、分装容器、标签贴纸。买回当天就分装好。',
+      'ジップ袋、小分け容器、ラベルシール。買った日にすぐ分けて保存。'],
+    '첫 콘텐츠 4컷': ['Our first 4-card story', '首期内容 4格', '最初のコンテンツ 4カット'],
+    '반만 필요한데, 한 통을 샀습니다.': ['I only needed half, but bought a whole one.', '明明只需要一半，却买了一整个。', '半分だけ欲しいのに、丸ごと買ってしまいました。'],
+    '반쪽장터 · 딱 필요한 만큼만 사는 법': ['Half Market · how to buy just what you need', '半份市场 · 只买刚好需要的量', 'ハーフ市場 · 必要な分だけ買う方法'],
+    '혼자 사는 장보기는 늘 남습니다.': ['Shopping for one always leaves leftovers.', '一个人买菜总是会剩下。', 'ひとり暮らしの買い物はいつも余ります。'],
+    '① 소포장·낱개 코너 찾기': ['① Look for small-pack and single-item corners', '① 寻找小包装、单个销售区', '① 少量パック・バラ売りコーナーを探す'],
+    '② 반 통·조각 단위 판매처 이용': ['② Use stores that sell halves and pieces', '② 利用按半个、按块销售的商家', '② 半玉・カット売りのお店を利用する'],
+    '③ 사 온 날 바로 소분 보관': ['③ Portion and store on the day you buy', '③ 买回当天立即分装保存', '③ 買った日にすぐ小分けして保存'],
+    '반쪽이 잡기': ['Catch the Banjjogi', '抓半半', 'バンチョギをつかまえろ'],
+    '시든 채소와 폭탄, 전남친을 피해 반쪽이만 골라 잡으세요.': [
+      'Dodge wilted veggies, bombs and the ex — catch only the Banjjogi!',
+      '避开蔫菜、炸弹和前男友，只抓半半！',
+      'しなびた野菜、爆弾、元カレをよけて、バンチョギだけをつかまえよう！'],
+    '한 판에 20·30·40점을 넘기면 등급별 할인 쿠폰, 레벨 5까지 통과하면 배송비 무료 쿠폰(모두 수업용 가상 쿠폰)을 드려요.': [
+      'Score 20, 30 or 40 in one round for a tiered discount coupon, and clear level 5 for free shipping (all virtual coupons for class).',
+      '一局超过20·30·40分可获得等级折扣券，通过第5关可获得免运费券（均为课程用虚拟优惠券）。',
+      '1回で20・30・40点を超えるとランク別割引クーポン、レベル5までクリアすると送料無料クーポン（すべて授業用の仮想クーポン）をプレゼント。'],
+    '게임 하러 가기 →': ['Play the game →', '去玩游戏 →', 'ゲームをする →'],
+    '반쪽장터 Half Market': ['Half Market 반쪽장터', '半份市场 Half Market', 'ハーフ市場 Half Market'],
+    '디지털창업실무 중간고사 대체 과제용 가상 채널입니다. 실제 판매 및 결제는 이루어지지 않습니다.': [
+      'This is a virtual channel made for a Digital Start-up Practice class assignment. No real sales or payments take place.',
+      '本频道是"数字创业实务"课程作业用的虚拟频道，不进行实际销售和支付。',
+      '「デジタル創業実務」の課題用の仮想チャンネルです。実際の販売・決済は行われません。'],
+    '대표 이미지는 ChatGPT로 생성한 AI 이미지입니다. 보관법 참고: 농림축산식품부 농식품정보누리 안내 정리글(육아크루, 2026.10.29).': [
+      'Images are AI-generated with ChatGPT. Storage tips based on a summary of Korea\'s Ministry of Agriculture food information guide (Yukacrew, 2026.10.29).',
+      '图片为ChatGPT生成的AI图片。保存方法参考：韩国农林畜产食品部农食品信息指南整理文（育儿Crew，2026.10.29）。',
+      '画像はChatGPTで生成したAI画像です。保存方法の参考：韓国農林畜産食品部の農食品情報案内のまとめ記事（育児クルー、2026.10.29）。'],
+    '선택한 상품': ['Selected item', '已选商品', '選択した商品'],
+    '장바구니에 담기': ['Add to cart', '加入购物车', 'カートに入れる'],
+    '바로 구매': ['Buy now', '立即购买', '今すぐ購入'],
+    '취소': ['Cancel', '取消', 'キャンセル'],
+    '장바구니에 담았습니다': ['Added to cart', '已加入购物车', 'カートに入れました'],
+    '닫기': ['Close', '关闭', '閉じる'],
+    '삭제': ['Remove', '删除', '削除'],
+    '장바구니가 비어 있어요.': ['Your cart is empty.', '购物车是空的。', 'カートは空です。'],
+    '상품 금액': ['Subtotal', '商品金额', '商品金額'],
+    '배송비': ['Shipping', '运费', '送料'],
+    '무료': ['Free', '免费', '無料'],
+    '결제 금액': ['Total', '支付金额', 'お支払い金額'],
+    '결제하기': ['Checkout', '去结算', '購入手続きへ'],
+    '결제': ['Payment', '支付', 'お支払い'],
+    '이전으로': ['Back', '返回', '戻る'],
+    '주문 상품': ['Order items', '订单商品', '注文商品'],
+    '결제 수단': ['Payment method', '支付方式', 'お支払い方法'],
+    '무통장입금': ['Bank transfer', '银行转账', '銀行振込'],
+    '카드 결제': ['Card', '刷卡支付', 'カード決済'],
+    '휴대폰 결제': ['Mobile', '手机支付', '携帯決済'],
+    '은행': ['Bank', '银行', '銀行'],
+    '농협': ['NongHyup', '农协银行', '農協銀行'],
+    '계좌번호': ['Account no.', '账号', '口座番号'],
+    '복사': ['Copy', '复制', 'コピー'],
+    '복사됨': ['Copied', '已复制', 'コピー済み'],
+    '예금주': ['Account holder', '户名', '口座名義'],
+    '입금자명': ['Depositor name', '汇款人姓名', '振込名義'],
+    '입금 완료': ['I have paid', '已汇款', '振込完了'],
+    '입금하실 분 이름': ['Name of the person paying', '汇款人姓名', '振込される方のお名前'],
+    '입금자명을 입력해 주세요': ['Please enter the depositor name', '请输入汇款人姓名', '振込名義を入力してください'],
+    '신용·체크카드로 결제합니다. 결제하기를 누르면 카드 결제가 진행됩니다.': [
+      'Pay by credit or debit card. Card payment starts when you press Pay.',
+      '使用信用卡或借记卡支付。点击支付后将进行刷卡支付。',
+      'クレジット・デビットカードで支払います。支払うを押すとカード決済が始まります。'],
+    '휴대폰 소액결제로 결제합니다. 결제하기를 누르면 휴대폰 인증이 진행됩니다.': [
+      'Pay with mobile carrier billing. Phone verification starts when you press Pay.',
+      '使用手机小额支付。点击支付后将进行手机验证。',
+      '携帯キャリア決済で支払います。支払うを押すと携帯認証が始まります。'],
+    '주문이 접수되었습니다': ['Your order has been placed', '订单已提交', 'ご注文を受け付けました'],
+    '확인': ['OK', '确定', 'OK']
+  };
+
+  // 숫자가 들어가는 문장
+  var P = [
+    [/^(₩[\d,]+) 결제하기$/, ['Pay $1', '支付 $1', '$1 を支払う']],
+    [/^(₩[\d,]+) 결제가 완료되었습니다\. 곧 발송됩니다\.$/, [
+      'Payment of $1 is complete. Your order will ship soon.', '已完成 $1 的支付，即将发货。', '$1 のお支払いが完了しました。まもなく発送します。']],
+    [/^(.+)님, (₩[\d,]+) 입금 확인 후 발송됩니다\.$/, [
+      '$1, we\'ll ship once we confirm your $2 payment.', '$1，确认 $2 到账后发货。', '$1様、$2 のご入金確認後に発送します。']]
+  ];
+
+  var lang = 'ko';
+  try { lang = localStorage.getItem('banjjokLang') || 'ko'; } catch (e) {}
+  if (!LANGS.some(function (l) { return l.code === lang; })) lang = 'ko';
+
+  var norm = function (t) { return t.replace(/\s+/g, ' ').trim(); };
+
+  function translate(ko) {
+    if (lang === 'ko') return null;
+    var i = { en: 0, zh: 1, ja: 2 }[lang];
+    var k = norm(ko);
+    if (!k) return null;
+    if (D[k]) return D[k][i];
+    var s = k.replace(/([\d,]+)원/g, '₩$1');
+    for (var j = 0; j < P.length; j++) {
+      var m = s.match(P[j][0]);
+      if (m) return P[j][1][i].replace(/\$(\d)/g, function (_, d) { return m[d]; });
+    }
+    if (s !== k && !/[가-힣]/.test(s)) return s; // "9,900원" 같은 가격
+    return null;
+  }
+
+  var rec = new WeakMap(); // 텍스트 노드 → { ko: 원문, out: 마지막으로 넣은 글 }
+
+  function doText(n) {
+    var p = n.parentElement;
+    if (!p || p.closest('script,style,template,#lang-slot')) return;
+    var cur = n.nodeValue;
+    var r = rec.get(n);
+    if (!r || cur !== r.out) { r = { ko: cur, out: cur }; rec.set(n, r); }
+    var t = translate(r.ko);
+    var want = t == null ? r.ko : (r.ko.match(/^\s*/)[0] + t + r.ko.match(/\s*$/)[0]);
+    if (cur !== want) { r.out = want; n.nodeValue = want; }
+  }
+  function doPlaceholder(el) {
+    if (!el.hasAttribute('data-ko-ph')) el.setAttribute('data-ko-ph', el.getAttribute('placeholder'));
+    var ko = el.getAttribute('data-ko-ph');
+    var t = translate(ko);
+    var want = t == null ? ko : t;
+    if (el.getAttribute('placeholder') !== want) el.setAttribute('placeholder', want);
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    if (root.hasAttribute && root.hasAttribute('placeholder')) doPlaceholder(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var n; while ((n = w.nextNode())) doText(n);
+    root.querySelectorAll && root.querySelectorAll('[placeholder]').forEach(doPlaceholder);
+  }
+
+  var KO_TITLE = document.title;
+  var TITLES = { en: 'Half Market', zh: '半份市场 Half Market', ja: 'ハーフ市場 Half Market' };
+
+  function applyAll() {
+    document.documentElement.lang = LANGS.filter(function (l) { return l.code === lang; })[0].html;
+    document.title = lang === 'ko' ? KO_TITLE : TITLES[lang];
+    document.documentElement.classList.toggle('lang-cjk', lang === 'zh' || lang === 'ja');
+    walk(document.body);
+  }
+
+  var obs = new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') { if (m.target.hasAttribute('placeholder') && !m.target.hasAttribute('data-ko-ph')) doPlaceholder(m.target); }
+      else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+    }
+    mountPicker();
+    revealSetup();
+  });
+
+  // ── 언어 선택 버튼 ──
+  function mountPicker() {
+    var slot = document.getElementById('lang-slot');
+    if (!slot || slot.querySelector('select')) return;
+    var sel = document.createElement('select');
+    sel.setAttribute('aria-label', 'Language');
+    LANGS.forEach(function (l) {
+      var o = document.createElement('option');
+      o.value = l.code; o.textContent = l.label;
+      if (l.code === lang) o.selected = true;
+      sel.appendChild(o);
+    });
+    slot.appendChild(sel);
+  }
+
+  // ── 스크롤하면 부드럽게 나타나기 ──
+  var io = ('IntersectionObserver' in window) && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 })
+    : null;
+  function revealSetup() {
+    if (!io) return;
+    document.querySelectorAll('#about > div > *, #how > *, #shop > div > *, #cards > *, #game > div > *').forEach(function (el) {
+      if (el.classList.contains('rv')) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.9) return; // 첫 화면에 보이는 건 그대로
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+
+  // 페이지가 다시 그려져도 동작하도록 문서 전체에서 변경을 받음
+  document.addEventListener('change', function (e) {
+    var sel = e.target;
+    if (!sel.matches || !sel.matches('#lang-slot select')) return;
+    lang = sel.value;
+    try { localStorage.setItem('banjjokLang', lang); } catch (e2) {}
+    applyAll();
+  });
+
+  function start() {
+    applyAll();
+    mountPicker();
+    revealSetup();
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder'] });
+  }
+  // 홈페이지 화면이 다 만들어진 뒤(data-dc-tpl 생김)에 시작
+  var tries = 0;
+  (function wait() {
+    if (document.querySelector('[data-dc-tpl]') || tries++ > 100) start();
+    else setTimeout(wait, 100);
+  })();
+})();
