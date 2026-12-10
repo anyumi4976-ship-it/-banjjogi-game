@@ -22,6 +22,8 @@ body{word-break:keep-all;overflow-wrap:break-word}
 h1,h2,h3{text-wrap:balance}
 p{text-wrap:pretty}
 img{max-width:100%}
+@keyframes paySpin{to{transform:rotate(360deg)}}
+.pay-spin{animation:paySpin .8s linear infinite}
 /* ── 언어 선택 ── */
 .hdr-lang select{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:600;color:#2B2B2B;cursor:pointer;
   background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232B2B2B' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
@@ -354,6 +356,12 @@ header{animation:fxDown .7s ease-out both}
         </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;"><span style="font-size:14px;color:#55524C;">결제 금액</span><span style="font-size:24px;font-weight:800;">{{ orderTotalText }}</span></div>
+
+      <div style="background:#FFF6DE;border:1px solid #F0D79A;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;">
+        <span style="font-size:13px;line-height:1.5;color:#6B5418;">수업용 가상 결제예요.<br>실제 카드·휴대폰 정보는 입력하지 마세요.</span>
+        <button onClick="{{ fillTest }}" style="flex:none;border:1px solid #6B5418;background:#fff;color:#6B5418;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;">테스트 정보로 채우기</button>
+      </div>
+
       <sc-if value="{{ isBank }}" hint-placeholder-val="{{ true }}">
       <div style="background:#F5F2EC;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;">
         <div style="display:flex;justify-content:space-between;font-size:15px;"><span style="color:#55524C;">은행</span><span style="font-weight:600;">{{ bank }}</span></div>
@@ -363,25 +371,102 @@ header{animation:fxDown .7s ease-out both}
           <button onClick="{{ copyAccount }}" style="border:1px solid #2B2B2B;background:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;">{{ copyLabel }}</button></span>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:15px;"><span style="color:#55524C;">예금주</span><span style="font-weight:600;">{{ holder }}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:15px;"><span style="color:#55524C;">입금 기한</span><span style="font-weight:700;color:#B85042;">{{ dueText }}</span></div>
       </div>
       <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">입금자명
-        <input value="{{ depositor }}" onChange="{{ setDepositor }}" placeholder="입금하실 분 이름" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;">
+        <input value="{{ depositor }}" onChange="{{ setDepositor }}" placeholder="입금하실 분 이름" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;">
       </label>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:14px;color:#55524C;">현금영수증</div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;">
+          <sc-for list="{{ receiptOpts }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.select }}" style="border:1.5px solid {{ x.border }};background:{{ x.bg }};color:#2B2B2B;border-radius:10px;padding:10px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">{{ x.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ needReceiptNo }}" hint-placeholder-val="{{ false }}">
+          <input value="{{ receiptNo }}" onChange="{{ setReceiptNo }}" placeholder="{{ receiptPh }}" inputMode="numeric" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;">
+        </sc-if>
+      </div>
       </sc-if>
-      <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
-        <div style="background:#F5F2EC;border-radius:14px;padding:20px;font-size:14px;line-height:1.6;color:#55524C;">{{ otherNote }}</div>
+
+      <sc-if value="{{ isCard }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:14px;color:#55524C;">카드사</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+          <sc-for list="{{ cardCos }}" as="x" hint-placeholder-count="8"><button onClick="{{ x.select }}" style="border:1.5px solid {{ x.border }};background:{{ x.bg }};color:#2B2B2B;border-radius:10px;padding:10px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">{{ x.label }}</button></sc-for>
+        </div>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">카드 번호
+        <input value="{{ cardNo }}" onChange="{{ setCardNo }}" placeholder="0000 0000 0000 0000" inputMode="numeric" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;letter-spacing:0.06em;">
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">유효기간
+          <input value="{{ cardExp }}" onChange="{{ setCardExp }}" placeholder="MM/YY" inputMode="numeric" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;">
+        </label>
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">CVC
+          <input value="{{ cardCvc }}" onChange="{{ setCardCvc }}" placeholder="카드 뒷면 3자리" type="password" inputMode="numeric" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;">
+        </label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#55524C;background:#F5F2EC;border-radius:10px;padding:12px 14px;"><span>할부</span><span style="font-weight:600;color:#2B2B2B;">{{ installText }}</span></div>
       </sc-if>
+
+      <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:14px;color:#55524C;">통신사</div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;">
+          <sc-for list="{{ telcos }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.select }}" style="border:1.5px solid {{ x.border }};background:{{ x.bg }};color:#2B2B2B;border-radius:10px;padding:10px 6px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;">{{ x.label }}</button></sc-for>
+        </div>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">휴대폰 번호
+        <span style="display:flex;gap:8px;">
+          <input value="{{ phoneNo }}" onChange="{{ setPhoneNo }}" placeholder="010-0000-0000" inputMode="numeric" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;flex:1;min-width:0;">
+          <button onClick="{{ sendOtp }}" style="flex:none;border:1px solid #2B2B2B;background:#fff;color:#2B2B2B;border-radius:10px;padding:0 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">{{ otpBtnLabel }}</button>
+        </span>
+      </label>
+      <sc-if value="{{ otpShown }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#F5F2EC;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:#55524C;">📩 [가상 문자] 반쪽장터 인증번호는 <b style="color:#2B2B2B;letter-spacing:0.08em;">{{ otpCode }}</b> 입니다.</div>
+        <label style="display:flex;flex-direction:column;gap:8px;font-size:14px;color:#55524C;">인증번호
+          <span style="display:flex;gap:8px;align-items:center;">
+            <input value="{{ otpInput }}" onChange="{{ setOtpInput }}" placeholder="6자리 숫자" inputMode="numeric" autocomplete="one-time-code" style="border:1px solid #DDD7CB;border-radius:10px;padding:13px 14px;font:inherit;font-size:15px;color:#2B2B2B;outline:none;width:100%;background:#fff;flex:1;min-width:0;">
+            <span style="flex:none;font-size:14px;font-weight:700;color:#B85042;min-width:44px;text-align:right;">{{ otpTimer }}</span>
+            <button onClick="{{ verifyOtp }}" style="flex:none;border:none;background:#2B2B2B;color:#fff;border-radius:10px;padding:13px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">확인</button>
+          </span>
+        </label>
+      </sc-if>
+      <sc-if value="{{ otpVerified }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:14px;font-weight:700;color:#55613D;">✓ 휴대폰 인증 완료</div>
+      </sc-if>
+      </sc-if>
+
+      <button onClick="{{ toggleAgree }}" style="display:flex;gap:10px;align-items:flex-start;text-align:left;border:none;background:none;padding:0;font:inherit;font-size:13px;line-height:1.5;color:#55524C;cursor:pointer;">
+        <span style="flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid {{ agreeBorder }};background:{{ agreeBg }};color:#fff;font-size:13px;font-weight:900;line-height:17px;text-align:center;">{{ agreeMark }}</span>
+        <span>주문 내용을 확인했으며, 결제 진행에 동의합니다. (필수)</span>
+      </button>
       <button onClick="{{ complete }}" style="border:none;background:#6B7A4F;color:#fff;border-radius:12px;padding:16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;">{{ completeLabel }}</button>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ isProcessing }}" hint-placeholder-val="{{ false }}">
+  <div style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
+    <div class="modal-box" style="background:#fff;border-radius:20px;padding:40px 28px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:18px;align-items:center;text-align:center;">
+      <div class="pay-spin" style="width:52px;height:52px;border-radius:50%;border:5px solid #EDE8DE;border-top-color:#6B7A4F;"></div>
+      <div style="font-size:18px;font-weight:800;">{{ processingText }}</div>
+      <div style="font-size:13px;color:#8A867E;">창을 닫지 말고 잠시만 기다려 주세요</div>
     </div>
   </div>
 </sc-if>
 
 <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
   <div onClick="{{ close }}" style="position:fixed;inset:0;background:rgba(43,43,43,0.45);display:grid;place-items:center;z-index:50;padding:20px;">
-    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:36px 28px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;">
+    <div onClick="{{ stop }}" class="modal-box" style="background:#fff;border-radius:20px;padding:32px 28px;width:100%;max-width:400px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;">
       <div style="width:56px;height:56px;border-radius:50%;border:3px solid #6B7A4F;background:linear-gradient(90deg,#6B7A4F 50%,transparent 50%);"></div>
-      <div style="font-size:20px;font-weight:800;">주문이 접수되었습니다</div>
+      <div style="font-size:20px;font-weight:800;">{{ doneTitle }}</div>
       <div style="font-size:14px;color:#55524C;line-height:1.6;">{{ doneText }}</div>
+      <div style="width:100%;background:#F5F2EC;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;text-align:left;">
+        <sc-for list="{{ receiptRows }}" as="r" hint-placeholder-count="4">
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;"><span style="color:#8A867E;flex:none;">{{ r.k }}</span><span style="font-weight:700;text-align:right;">{{ r.v }}</span></div>
+        </sc-for>
+      </div>
+      <div style="font-size:12px;color:#8A867E;">수업용 가상 결제로 실제 결제·발송은 이루어지지 않습니다.</div>
       <button onClick="{{ close }}" style="border:none;background:#2B2B2B;color:#fff;border-radius:12px;padding:14px 28px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;">확인</button>
     </div>
   </div>
@@ -399,13 +484,27 @@ const PRODUCTS = [
 const won = n => n.toLocaleString('ko-KR') + '원';
 
 class Component extends DCLogic {
-  state = { cart: {}, modal: null, choiceId: null, buyNowId: null, from: null, depositor: '', toast: '', copied: false, doneText: '' };
+  state = { cart: {}, modal: null, choiceId: null, buyNowId: null, from: null, depositor: '', toast: '', copied: false, doneText: '',
+    receipt: 'none', receiptNo: '', cardCo: '', cardNo: '', cardExp: '', cardCvc: '', telco: '', phoneNo: '',
+    otpCode: '', otpInput: '', otpUntil: 0, otpVerified: false, agree: false, now: Date.now(), order: null };
+  resetPay() {
+    return { depositor: '', receipt: 'none', receiptNo: '', cardCo: '', cardNo: '', cardExp: '', cardCvc: '', telco: '', phoneNo: '',
+      otpCode: '', otpInput: '', otpUntil: 0, otpVerified: false, agree: false };
+  }
 
   componentDidMount() {
     this.onKey = e => { if (e.key === 'Escape') this.setState({ modal: null }); };
     window.addEventListener('keydown', this.onKey);
   }
-  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); clearTimeout(this.t); }
+  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); clearTimeout(this.t); clearInterval(this.tick); clearTimeout(this.payT); }
+  startTick() {
+    clearInterval(this.tick);
+    this.tick = setInterval(() => {
+      const now = Date.now();
+      this.setState({ now });
+      if (!this.state.otpUntil || now > this.state.otpUntil + 1000) clearInterval(this.tick);
+    }, 1000);
+  }
 
   showToast(msg) {
     clearTimeout(this.t);
@@ -434,7 +533,19 @@ class Component extends DCLogic {
     const choice = choiceId ? { name: byId[choiceId].name, priceText: won(byId[choiceId].price) } : { name: '', priceText: '' };
     const account = this.props.accountNumber || '352-1825-0066-13';
     const pay = this.state.pay || 'bank';
+    const st = this.state;
     const METHODS = [['bank', '무통장입금'], ['card', '카드 결제'], ['phone', '휴대폰 결제']];
+    const chip = (on) => ({ border: on ? '#6B7A4F' : '#DDD7CB', bg: on ? '#F1F3EC' : '#fff' });
+    const digits = v => String(v).replace(/\D/g, '');
+    // 입금 기한: 주문일 기준 2일 뒤 23:59
+    const due = new Date(); due.setDate(due.getDate() + 2);
+    const dueText = `${due.getMonth() + 1}월 ${due.getDate()}일 23:59까지`;
+    const RECEIPTS = [['none', '신청 안 함'], ['personal', '소득공제'], ['business', '지출증빙']];
+    const CARDS = ['신한', 'KB국민', '삼성', '현대', '롯데', '하나', '우리', 'NH농협'];
+    const TELCOS = ['SKT', 'KT', 'LG U+', '알뜰폰'];
+    const otpLeft = st.otpUntil ? Math.max(0, Math.ceil((st.otpUntil - st.now) / 1000)) : 0;
+    const TEST = { card: '4111 1111 1111 1111' };
+    const methodName = pay === 'bank' ? '무통장입금' : pay === 'card' ? '카드 결제' : '휴대폰 결제';
     const payMethods = METHODS.map(([id, label]) => {
       const on = pay === id;
       return { label, border: on ? '#6B7A4F' : '#DDD7CB', bg: on ? '#F1F3EC' : '#fff', dot: on ? '#6B7A4F' : 'transparent', select: () => this.setState({ pay: id }) };
@@ -446,10 +557,53 @@ class Component extends DCLogic {
       cartItems, cartEmpty: cartItems.length === 0, cartHasItems: cartItems.length > 0,
       cartSubtotalText: won(sub), cartTotalText: won(sub + ship), shippingText,
       orderItems, orderTotalText: won(orderTotal),
-      choice, payMethods, isBank: pay === 'bank', isOther: pay !== 'bank',
-      otherNote: pay === 'card' ? '신용·체크카드로 결제합니다. 결제하기를 누르면 카드 결제가 진행됩니다.' : '휴대폰 소액결제로 결제합니다. 결제하기를 누르면 휴대폰 인증이 진행됩니다.',
-      completeLabel: pay === 'bank' ? '입금 완료' : `${won(orderTotal)} 결제하기`,
-      isChoice: modal === 'choice', isCart: modal === 'cart', isCheckout: modal === 'checkout', isDone: modal === 'done',
+      choice, payMethods, isBank: pay === 'bank', isCard: pay === 'card', isPhone: pay === 'phone',
+      completeLabel: pay === 'bank' ? `${won(orderTotal)} 주문하기` : `${won(orderTotal)} 결제하기`,
+      isChoice: modal === 'choice', isCart: modal === 'cart', isCheckout: modal === 'checkout', isDone: modal === 'done', isProcessing: modal === 'processing',
+      processingText: pay === 'card' ? '카드사 승인 요청 중…' : pay === 'phone' ? '통신사 결제 승인 중…' : '주문 접수 중…',
+      dueText,
+      receiptOpts: RECEIPTS.map(([id, label]) => ({ label, ...chip(st.receipt === id), select: () => this.setState({ receipt: id, receiptNo: '' }) })),
+      needReceiptNo: st.receipt !== 'none', receiptNo: st.receiptNo,
+      receiptPh: st.receipt === 'business' ? '사업자등록번호 10자리' : '휴대폰 번호',
+      setReceiptNo: e => this.setState({ receiptNo: digits(e.target.value).slice(0, 11) }),
+      cardCos: CARDS.map(c => ({ label: c, ...chip(st.cardCo === c), select: () => this.setState({ cardCo: c }) })),
+      cardNo: st.cardNo, cardExp: st.cardExp, cardCvc: st.cardCvc,
+      setCardNo: e => this.setState({ cardNo: digits(e.target.value).slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ') }),
+      setCardExp: e => { const d = digits(e.target.value).slice(0, 4); this.setState({ cardExp: d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d }); },
+      setCardCvc: e => this.setState({ cardCvc: digits(e.target.value).slice(0, 3) }),
+      installText: orderTotal >= 50000 ? '일시불' : '일시불 (5만 원 이상부터 할부 가능)',
+      telcos: TELCOS.map(c => ({ label: c, ...chip(st.telco === c), select: () => this.setState({ telco: c }) })),
+      phoneNo: st.phoneNo,
+      setPhoneNo: e => { const d = digits(e.target.value).slice(0, 11); this.setState({ phoneNo: d.replace(/^(\d{3})(\d{1,4})?(\d{1,4})?$/, (m, a, b, c) => [a, b, c].filter(Boolean).join('-')), otpVerified: false }); },
+      otpBtnLabel: st.otpCode ? '재전송' : '인증번호 받기',
+      otpShown: !!st.otpCode && !st.otpVerified, otpCode: st.otpCode, otpInput: st.otpInput,
+      otpTimer: `${Math.floor(otpLeft / 60)}:${String(otpLeft % 60).padStart(2, '0')}`,
+      otpVerified: st.otpVerified,
+      setOtpInput: e => this.setState({ otpInput: digits(e.target.value).slice(0, 6) }),
+      sendOtp: () => {
+        if (!st.telco) { this.showToast('통신사를 선택해 주세요'); return; }
+        if (!/^01[016789]\d{7,8}$/.test(digits(st.phoneNo))) { this.showToast('휴대폰 번호를 확인해 주세요'); return; }
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        this.setState({ otpCode: code, otpInput: '', otpVerified: false, otpUntil: Date.now() + 180000, now: Date.now() });
+        this.startTick();
+        this.showToast('인증번호를 보냈어요 (가상 문자)');
+      },
+      verifyOtp: () => {
+        if (otpLeft <= 0) { this.showToast('인증 시간이 지났어요. 다시 받아 주세요'); return; }
+        if (st.otpInput !== st.otpCode) { this.showToast('인증번호가 맞지 않아요'); return; }
+        clearInterval(this.tick);
+        this.setState({ otpVerified: true, otpUntil: 0 });
+        this.showToast('휴대폰 인증이 완료됐어요');
+      },
+      agreeBorder: st.agree ? '#6B7A4F' : '#BDB7AB', agreeBg: st.agree ? '#6B7A4F' : '#fff', agreeMark: st.agree ? '✓' : '',
+      toggleAgree: () => this.setState({ agree: !st.agree }),
+      fillTest: () => {
+        if (pay === 'bank') this.setState({ depositor: '홍길동' });
+        else if (pay === 'card') this.setState({ cardCo: '신한', cardNo: TEST.card, cardExp: '12/29', cardCvc: '123' });
+        else this.setState({ telco: 'SKT', phoneNo: '010-1234-5678' });
+        this.showToast('테스트 정보를 채웠어요');
+      },
+      doneTitle: st.order ? st.order.title : '', receiptRows: st.order ? st.order.rows : [],
       toastVisible: !!this.state.toast, toast: this.state.toast,
       bank: this.props.bankName || '농협', account, holder: this.props.accountHolder || '반쪽장터',
       depositor: this.state.depositor, doneText: this.state.doneText,
@@ -458,17 +612,57 @@ class Component extends DCLogic {
       close: () => this.setState({ modal: null }),
       openCart: () => this.setState({ modal: 'cart' }),
       addToCart: () => { this.setQty(choiceId, (cart[choiceId] || 0) + 1); this.setState({ modal: null }); this.showToast('장바구니에 담았습니다'); },
-      buyNow: () => this.setState({ modal: 'checkout', from: 'now', buyNowId: choiceId, copied: false }),
-      goCheckoutFromCart: () => this.setState({ modal: 'checkout', from: 'cart', copied: false }),
+      buyNow: () => this.setState({ modal: 'checkout', from: 'now', buyNowId: choiceId, copied: false, ...this.resetPay() }),
+      goCheckoutFromCart: () => this.setState({ modal: 'checkout', from: 'cart', copied: false, ...this.resetPay() }),
       back: () => this.setState({ modal: from === 'cart' ? 'cart' : 'choice', choiceId: from === 'now' ? buyNowId : choiceId }),
       setDepositor: e => this.setState({ depositor: e.target.value }),
       copyAccount: () => { try { navigator.clipboard.writeText(account.replace(/-/g, '')); } catch (e) {} this.setState({ copied: true }); },
       complete: () => {
-        if (pay === 'bank' && !this.state.depositor.trim()) { this.showToast('입금자명을 입력해 주세요'); return; }
-        const doneText = pay === 'bank'
-          ? `${this.state.depositor.trim()}님, ${won(orderTotal)} 입금 확인 후 발송됩니다.`
-          : `${won(orderTotal)} 결제가 완료되었습니다. 곧 발송됩니다.`;
-        this.setState(s => ({ modal: 'done', doneText, depositor: '', cart: s.from === 'cart' ? {} : s.cart }));
+        // 입력 확인 (실제 결제·전송은 하지 않음)
+        if (pay === 'bank') {
+          if (!st.depositor.trim()) { this.showToast('입금자명을 입력해 주세요'); return; }
+          if (st.receipt === 'personal' && !/^01\d{8,9}$/.test(st.receiptNo)) { this.showToast('현금영수증 휴대폰 번호를 확인해 주세요'); return; }
+          if (st.receipt === 'business' && st.receiptNo.length !== 10) { this.showToast('사업자등록번호 10자리를 입력해 주세요'); return; }
+        } else if (pay === 'card') {
+          if (!st.cardCo) { this.showToast('카드사를 선택해 주세요'); return; }
+          if (digits(st.cardNo).length !== 16) { this.showToast('카드 번호 16자리를 입력해 주세요'); return; }
+          if (st.cardNo !== TEST.card) { this.showToast('가상 결제라 테스트 카드 번호만 쓸 수 있어요'); return; }
+          const [mm, yy] = st.cardExp.split('/').map(Number);
+          const nowD = new Date(), y = nowD.getFullYear() % 100, m = nowD.getMonth() + 1;
+          if (!mm || mm > 12 || yy == null || isNaN(yy) || yy < y || (yy === y && mm < m)) { this.showToast('유효기간을 확인해 주세요'); return; }
+          if (st.cardCvc.length !== 3) { this.showToast('CVC 3자리를 입력해 주세요'); return; }
+        } else {
+          if (!st.otpVerified) { this.showToast('휴대폰 인증을 먼저 해 주세요'); return; }
+        }
+        if (!st.agree) { this.showToast('결제 동의에 체크해 주세요'); return; }
+
+        const d = new Date();
+        const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+        const orderNo = `HM-${ymd}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        let title, text, rows;
+        if (pay === 'bank') {
+          title = '주문이 접수되었습니다';
+          text = `${st.depositor.trim()}님, 입금이 확인되면 바로 보내 드릴게요.`;
+          rows = [{ k: '주문번호', v: orderNo }, { k: '결제 수단', v: '무통장입금 (입금 대기)' },
+            { k: '입금 계좌', v: `${this.props.bankName || '농협'} ${account}` }, { k: '입금 금액', v: won(orderTotal) }, { k: '입금 기한', v: dueText }];
+          if (st.receipt !== 'none') rows.push({ k: '현금영수증', v: st.receipt === 'personal' ? '소득공제' : '지출증빙' });
+        } else if (pay === 'card') {
+          title = '결제가 완료되었습니다';
+          text = '곧 상품을 준비해서 보내 드릴게요.';
+          rows = [{ k: '주문번호', v: orderNo }, { k: '결제 수단', v: `${st.cardCo}카드 **** ${st.cardNo.slice(-4)}` },
+            { k: '할부', v: '일시불' }, { k: '승인번호', v: String(Math.floor(10000000 + Math.random() * 90000000)) + ' (가상)' }, { k: '결제 금액', v: won(orderTotal) }];
+        } else {
+          title = '결제가 완료되었습니다';
+          text = '이번 달 휴대폰 요금에 함께 청구돼요. (가상)';
+          const ph = digits(st.phoneNo);
+          rows = [{ k: '주문번호', v: orderNo }, { k: '결제 수단', v: `휴대폰 ${st.telco} ${ph.slice(0, 3)}-****-${ph.slice(-4)}` }, { k: '결제 금액', v: won(orderTotal) }];
+        }
+        const clearCart = st.from === 'cart';
+        this.setState({ modal: 'processing' });
+        clearTimeout(this.payT);
+        this.payT = setTimeout(() => {
+          this.setState(s => ({ modal: 'done', doneText: text, order: { title, rows }, cart: clearCart ? {} : s.cart, ...this.resetPay() }));
+        }, pay === 'bank' ? 900 : 1800);
       }
     };
   }
