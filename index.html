@@ -23,6 +23,29 @@
     color: #2B2B2B; margin-bottom: 14px;
   }
   h1 span { color: #6B7A4F; }
+  .topbar { width: 100%; max-width: 420px; display: flex; align-items: center; gap: 8px; margin: -4px 0 10px; font-size: 14px; color: #55524C; }
+  .topbar b { color: #2B2B2B; font-variant-numeric: tabular-nums; }
+  .topbar .sep { color: #DDD7CB; }
+  #combo.on { color: #E0A93B; }
+  #combo.on b { color: #E0A93B; }
+  #muteBtn { margin: 0 0 0 auto; width: auto; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+    background: #fff; color: #55524C; border: 1px solid #DDD7CB; box-shadow: none; }
+  #muteBtn:active { transform: none; }
+  .hole.hitfx { animation: hitfx .22s; }
+  @keyframes hitfx { 0%,100% { transform: translate(0,0) scale(1); } 30% { transform: translate(-3px,1px) scale(1.06); } 60% { transform: translate(3px,-1px) scale(1.03); } }
+  .toast { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); z-index: 6; pointer-events: none;
+    background: #E0A93B; color: #fff; font-weight: 900; font-size: 22px; padding: 10px 20px; border-radius: 999px;
+    animation: toast 1.1s ease-out forwards; white-space: nowrap; }
+  @keyframes toast { 0% { opacity: 0; transform: translate(-50%,-30%); } 15% { opacity: 1; transform: translate(-50%,-50%); } 80% { opacity: 1; } 100% { opacity: 0; } }
+  .tier { margin-top: 12px; padding: 14px 12px; border-radius: 12px; border: 2px dashed; }
+  .tier .t-name { font-size: 13px; font-weight: 800; letter-spacing: 1px; }
+  .tier .t-title { font-size: 19px; font-weight: 800; color: #2B2B2B; margin-top: 2px; }
+  .tier .coupon-code { font-size: 19px; }
+  .tier.bronze { border-color: #C58B5A; background: #FBF3EC; } .tier.bronze .t-name { color: #C58B5A; }
+  .tier.silver { border-color: #8E9AA6; background: #F1F4F6; } .tier.silver .t-name { color: #6E7C88; }
+  .tier.gold { border-color: #E0A93B; background: #FFF8E6; } .tier.gold .t-name { color: #C08A1E; }
+  .tier-next { margin-top: 10px; font-size: 13px; color: #8A867E; }
+  .newrec { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 800; color: #fff; background: #E0A93B; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
   .hud { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 16px; }
   .box {
     flex: 1; background: #fff; border: 1px solid #E3DED3; border-radius: 14px;
@@ -149,6 +172,12 @@
 </head>
 <body>
   <h1><span>반쪽이</span> 잡기</h1>
+  <div class="topbar">
+    <span>누적 <b id="total">0</b>점</span><span class="sep">|</span>
+    <span>최고 <b id="best">0</b>점</span><span class="sep">|</span>
+    <span id="combo">콤보 <b id="comboN">0</b></span>
+    <button id="muteBtn" type="button">🔊 소리 켬</button>
+  </div>
 
   <div class="hud">
     <div class="box">
@@ -291,8 +320,74 @@
   const freezeCount = document.getElementById('freezeCount');
   const flash = document.getElementById('flash');
 
+  // ── 중급자용 추가 설정 ──
+  const SPEED_STEP_MS = 10000;   // 10초마다
+  const SPEED_RATE = 0.8;        // 등장 간격·머무는 시간이 0.8배로 짧아짐
+  const BOMB_PENALTY = 3;        // 폭탄: -3점
+  const COMBO_START = 3;         // 연속 3번째부터
+  const COMBO_POINTS = 2;        // 2점씩
+  const TIERS = [                // 누적 점수별 가상 쿠폰
+    { min: 40, cls: 'gold',   name: 'GOLD',   title: '반쪽장터 전 상품 20% 할인', code: 'BANJJOK-GOLD40' },
+    { min: 30, cls: 'silver', name: 'SILVER', title: '반쪽장터 전 상품 15% 할인', code: 'BANJJOK-SILVER30' },
+    { min: 20, cls: 'bronze', name: 'BRONZE', title: '반쪽장터 전 상품 10% 할인', code: 'BANJJOK-BRONZE20' }
+  ];
+
   let bestLevel = 0; // 통과한 최고 레벨
   try { bestLevel = Number(localStorage.getItem('banjjogiBestLevel')) || 0; } catch (e) {}
+  let bestScore = 0; // 이 기기의 최고 누적 점수
+  try { bestScore = Number(localStorage.getItem('banjjogiBestScore')) || 0; } catch (e) {}
+  let muted = false;
+  try { muted = localStorage.getItem('banjjogiMute') === '1'; } catch (e) {}
+  let total = 0, combo = 0, speedStage = 0;
+
+  const totalEl = document.getElementById('total');
+  const bestEl = document.getElementById('best');
+  const comboEl = document.getElementById('combo');
+  const comboN = document.getElementById('comboN');
+  const muteBtn = document.getElementById('muteBtn');
+
+  // ── 효과음 (Web Audio, 파일 없이 소리 만들기) ──
+  let actx = null;
+  function beep(freq, dur, type, vol, slideTo) {
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(vol || 0.2, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+  const sfx = {
+    hit:   () => beep(660, 0.09, 'square', 0.12, 990),
+    combo: () => { beep(880, 0.08, 'square', 0.12, 1320); setTimeout(() => beep(1320, 0.08, 'square', 0.1), 70); },
+    bad:   () => beep(220, 0.22, 'sawtooth', 0.15, 110),
+    bomb:  () => beep(160, 0.45, 'sawtooth', 0.22, 40),
+    ex:    () => beep(500, 0.5, 'triangle', 0.18, 150),
+    miss:  () => beep(300, 0.06, 'sine', 0.08),
+    speed: () => { beep(520, 0.08, 'triangle', 0.12); setTimeout(() => beep(780, 0.12, 'triangle', 0.12), 90); }
+  };
+  function renderMute() { muteBtn.textContent = muted ? '🔇 소리 끔' : '🔊 소리 켬'; }
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('banjjogiMute', muted ? '1' : '0'); } catch (e) {}
+    renderMute();
+  });
+  renderMute();
+
+  function setCombo(n) {
+    combo = n;
+    comboN.textContent = combo;
+    comboEl.classList.toggle('on', combo >= COMBO_START);
+  }
+  // 10초마다 빨라지는 배율
+  const speedMul = () => Math.pow(SPEED_RATE, speedStage);
 
   const holes = [];
   for (let i = 0; i < 9; i++) {
@@ -341,7 +436,7 @@
     h.up = true; h.hit = false;
     void h.el.offsetWidth;
     h.el.classList.add('up');
-    const stay = cfg().stay * (0.8 + Math.random() * 0.4);
+    const stay = cfg().stay * speedMul() * (0.8 + Math.random() * 0.4);
     h.timer = setTimeout(() => hide(i), stay);
   }
 
@@ -359,7 +454,7 @@
         showOne(free.splice(j, 1)[0]);
       }
     }
-    spawnId = setTimeout(spawn, c.gap * (0.6 + Math.random() * 0.8));
+    spawnId = setTimeout(spawn, c.gap * speedMul() * (0.6 + Math.random() * 0.8));
   }
 
   function popText(h, text, bad) {
@@ -370,6 +465,23 @@
     setTimeout(() => p.remove(), 700);
   }
 
+  // 점수는 0 아래로 내려가지 않음. 누적 점수도 같이 바뀜.
+  function addScore(d) {
+    const next = Math.max(0, score + d);
+    total = Math.max(0, total + (next - score));
+    totalEl.textContent = total;
+    setScore(next);
+  }
+  function hitFx(h) {
+    h.el.classList.remove('hitfx'); void h.el.offsetWidth; h.el.classList.add('hitfx');
+  }
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.textContent = text;
+    board.appendChild(t);
+    setTimeout(() => t.remove(), 1100);
+  }
+
   function shake() {
     board.classList.remove('shake');
     void board.offsetWidth;
@@ -378,23 +490,38 @@
 
   function whack(i) {
     const h = holes[i];
-    if (!playing || frozen || !h.up || h.hit) return;
+    if (!playing || frozen) return;
+    if (!h.up) { // 빈 구멍을 누르면 콤보 초기화
+      if (combo > 0) { setCombo(0); popText(h, '콤보 끝', true); }
+      sfx.miss();
+      return;
+    }
+    if (h.hit) return;
     h.hit = true;
     clearTimeout(h.timer);
     const vib = (p) => { if (navigator.vibrate) navigator.vibrate(p); };
 
     switch (h.type) {
-      case 'banjjogi':
-        popText(h, '+1', false); vib(30); setScore(score + 1);
+      case 'banjjogi': {
+        setCombo(combo + 1);
+        const pts = combo >= COMBO_START ? COMBO_POINTS : 1;
+        popText(h, (pts > 1 ? combo + '콤보 +' : '+') + pts, false);
+        hitFx(h); vib(30);
+        if (pts > 1) sfx.combo(); else sfx.hit();
+        addScore(pts);
         break;
+      }
       case 'cabbage': case 'carrot': case 'leaf':
-        popText(h, '-5', true); shake(); vib([60, 40, 60]); setScore(score - 5);
+        setCombo(0);
+        popText(h, '-5', true); hitFx(h); shake(); vib([60, 40, 60]); sfx.bad(); addScore(-5);
         break;
       case 'bomb':
-        popText(h, '0점!', true); shake(); vib(300); setScore(0);
+        setCombo(0);
+        popText(h, '-' + BOMB_PENALTY, true); hitFx(h); shake(); vib(300); sfx.bomb(); addScore(-BOMB_PENALTY);
         flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
         break;
       case 'ex':
+        setCombo(0); sfx.ex();
         vib([200, 100, 200]);
         startFreeze();
         return;
@@ -434,11 +561,18 @@
     timeEl.textContent = sec;
     bar.style.width = (remain / (GAME_SECONDS * 1000) * 100) + '%';
     timeBox.classList.toggle('low', sec <= 5);
+    const stage = Math.floor((GAME_SECONDS * 1000 - remain) / SPEED_STEP_MS);
+    if (playing && remain > 0 && stage > speedStage) {
+      speedStage = stage; toast('속도 UP! ×' + (speedStage + 1)); sfx.speed();
+    }
     if (remain <= 0) finishLevel(score >= cfg().goal);
   }
 
-  function startLevel(lv) {
+  function startLevel(lv, keepTotal) {
     level = lv;
+    if (!keepTotal) { total = 0; totalEl.textContent = 0; }
+    setCombo(0);
+    speedStage = 0;
     stopFreeze();
     holes.forEach((_, i) => hide(i));
     score = 0;
@@ -471,6 +605,16 @@
       bestLevel = level;
       try { localStorage.setItem('banjjogiBestLevel', String(bestLevel)); } catch (e) {}
     }
+    let newRec = false;
+    if (total > bestScore) {
+      bestScore = total; newRec = true; bestEl.textContent = bestScore;
+      try { localStorage.setItem('banjjogiBestScore', String(bestScore)); } catch (e) {}
+    }
+    const runOver = !passed || level === MAX_LEVEL;
+    const tierBox = tierHtml(total, runOver);
+    const totalLine = '<p style="margin-top:8px">누적 점수 <b style="color:#2B2B2B">' + total + '점</b>' +
+                      (newRec ? '<span class="newrec">최고 기록!</span>' : '') +
+                      '<br><span style="font-size:13px;color:#8A867E">이 기기 최고 기록 ' + bestScore + '점</span></p>';
     const result = '<p>레벨 ' + level + ' 점수</p><div class="big">' + score +
                    '<small style="font-size:20px;color:#8A867E"> / ' + cfg().goal + '</small></div>';
 
@@ -482,7 +626,7 @@
           '<div class="coupon-title">배송비 무료 쿠폰</div>' +
           '<div class="coupon-code">BANJJOK-FREE</div>' +
           '<div class="coupon-note">수업용 가상 쿠폰</div>' +
-        '</div>' +
+        '</div>' + totalLine + tierBox +
         '<button id="mainBtn">다시 하기</button>';
       bind('mainBtn', () => startLevel(1));
     } else if (passed) {
@@ -490,19 +634,39 @@
         '<h2>레벨 ' + level + ' 통과</h2>' + result +
         '<p>다음 레벨 목표: <b style="color:#2B2B2B">' + LEVELS[level].goal + '점</b><br>' +
         '이번엔 더 많이, 더 빨리 나와요.</p>' +
+        totalLine + tierBox +
         levelMap(level + 1, bestLevel) +
         '<button id="mainBtn">레벨 ' + (level + 1) + ' 시작</button>';
-      bind('mainBtn', () => startLevel(level + 1));
+      bind('mainBtn', () => startLevel(level + 1, true));
     } else {
       card.innerHTML =
         '<h2>레벨 ' + level + ' 실패</h2>' + result +
-        '<p class="fail">아쉽네요. 다시 도전해 보세요.</p>' +
+        '<p class="fail">아쉽네요. 다시 도전해 보세요.</p>' + totalLine + tierBox +
         '<button id="mainBtn">레벨 ' + level + ' 다시 하기</button>' +
         (level > 1 ? '<button id="subBtn" class="ghost">레벨 1부터 다시</button>' : '');
       bind('mainBtn', () => startLevel(level));
       if (level > 1) bind('subBtn', () => startLevel(1));
     }
     overlay.classList.remove('hidden');
+  }
+
+  // 누적 점수 20 / 30 / 40점 등급별 가상 쿠폰
+  function tierHtml(t, runOver) {
+    const tier = TIERS.find(x => t >= x.min);
+    const next = TIERS.slice().reverse().find(x => t < x.min);
+    let html = '';
+    if (tier) {
+      html += '<div class="tier ' + tier.cls + '">' +
+                '<div class="t-name">' + tier.name + ' 쿠폰 · ' + tier.min + '점 달성</div>' +
+                '<div class="t-title">' + tier.title + '</div>' +
+                '<div class="coupon-code">' + tier.code + '</div>' +
+                '<div class="coupon-note">수업용 가상 쿠폰</div>' +
+              '</div>';
+    }
+    if (next) {
+      html += '<p class="tier-next">' + (runOver ? '' : '계속하면 ') + (next.min - t) + '점 더 모으면 ' + next.name + ' 쿠폰!</p>';
+    }
+    return html;
   }
 
   function bind(id, fn) { document.getElementById(id).addEventListener('click', fn); }
@@ -519,10 +683,16 @@
         row('cabbage', '시든 배추', '-5점', 'bad') +
         row('carrot', '시든 당근', '-5점', 'bad') +
         row('leaf', '시든 깻잎', '-5점', 'bad') +
-        row('bomb', '폭탄', '점수 0점', 'bad') +
+        row('bomb', '폭탄', '-3점', 'bad') +
         row('ex', '전남친', '3초 정지', 'bad') +
       '</ul>' +
-      '<p style="font-size:13px">전남친을 누르면 3초 동안 아무것도 못 하고 시간만 흘러요.<br>레벨별 통과 점수:</p>' +
+      '<p style="font-size:13px;text-align:left;line-height:1.6">' +
+        '· 반쪽이를 연속 3번째 잡을 때부터 <b>2점씩</b>! 빈 구멍을 누르면 콤보가 끊겨요.<br>' +
+        '· 10초마다 더 빨리 나오고 더 빨리 사라져요.<br>' +
+        '· 점수는 0점 아래로 내려가지 않아요.<br>' +
+        '· 전남친을 누르면 3초 동안 아무것도 못 하고 시간만 흘러요.<br>' +
+        '· 누적 20 · 30 · 40점마다 다른 쿠폰을 드려요.</p>' +
+      '<p style="font-size:13px">레벨별 통과 점수:</p>' +
       levelMap(bestLevel < MAX_LEVEL ? bestLevel + 1 : 1, bestLevel) +
       '<button id="mainBtn">레벨 1 시작</button>' +
       (bestLevel > 0 && bestLevel < MAX_LEVEL
@@ -531,6 +701,7 @@
     if (bestLevel > 0 && bestLevel < MAX_LEVEL) bind('subBtn', () => startLevel(bestLevel + 1));
   }
 
+  bestEl.textContent = bestScore;
   updateHud();
   showIntro();
   // 더블탭 확대 방지 (iOS)
