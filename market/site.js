@@ -157,7 +157,7 @@
     '반쪽으로 사는': ['3 ways to buy', '买一半的', '半分で買う'],
     '3가지 방법': ['by the half', '3种方法', '3つの方法'],
     '한 판에 20 · 30 · 40점을 넘기면 등급별 할인 쿠폰,': ['Score 20 · 30 · 40 in one round for a tiered discount coupon,', '一局超过20 · 30 · 40分可获得等级折扣券，', '1回で20 · 30 · 40点を超えるとランク別割引クーポン、'],
-    '레벨 5까지 통과하면 배송비 무료 쿠폰을 드려요.': ['and clear level 5 for a free-shipping coupon.', '通过第5关还可获得免运费券。', 'レベル5までクリアすると送料無料クーポンをプレゼント。'],
+    '레벨 3까지 통과하면 배송비 무료 쿠폰을 드려요.': ['and clear level 3 for a free-shipping coupon.', '通过第3关还可获得免运费券。', 'レベル3までクリアすると送料無料クーポンをプレゼント。'],
     '모든 쿠폰은 수업용 가상 쿠폰입니다': ['All coupons are virtual coupons for class', '所有优惠券均为课程用虚拟优惠券', 'すべて授業用の仮想クーポンです'],
     '디지털창업실무 중간고사 대체 과제용 가상 채널입니다.': ['This is a virtual channel made for a Digital Start-up Practice class assignment.', '本频道是"数字创业实务"课程作业用的虚拟频道。', '「デジタル創業実務」の課題用の仮想チャンネルです。'],
     '실제 판매 및 결제는 이루어지지 않습니다.': ['No real sales or payments take place.', '不进行实际销售和支付。', '実際の販売・決済は行われません。'],
