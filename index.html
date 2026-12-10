@@ -45,6 +45,23 @@
   .tier.silver { border-color: #8E9AA6; background: #F1F4F6; } .tier.silver .t-name { color: #6E7C88; }
   .tier.gold { border-color: #E0A93B; background: #FFF8E6; } .tier.gold .t-name { color: #C08A1E; }
   .tier-next { margin-top: 10px; font-size: 13px; color: #8A867E; }
+  .rank { margin-top: 14px; padding: 14px 12px; background: #F5F2EC; border-radius: 12px; text-align: left; }
+  .rank h3 { font-size: 16px; font-weight: 800; color: #2B2B2B; margin-bottom: 8px; text-align: center; }
+  .rank .row { display: flex; gap: 6px; }
+  .rank input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid #DDD7CB; border-radius: 10px;
+    background: #fff; color: #2B2B2B; user-select: text; -webkit-user-select: text; }
+  .rank .row button { margin: 0; width: auto; font-size: 15px; padding: 10px 14px; box-shadow: 0 3px 0 #4F5B39; }
+  .rank .hint { font-size: 12px; color: #8A867E; margin-top: 6px; text-align: center; }
+  .rank .msg { font-size: 14px; color: #55524C; margin-top: 8px; text-align: center; }
+  .rank ol { list-style: none; margin-top: 8px; }
+  .rank li { display: flex; align-items: center; gap: 8px; padding: 7px 4px; border-bottom: 1px solid #E3DED3; font-size: 15px; }
+  .rank li:last-child { border-bottom: none; }
+  .rank li .no { width: 26px; font-weight: 800; color: #8A867E; text-align: center; }
+  .rank li:nth-child(1) .no { color: #C08A1E; } .rank li:nth-child(2) .no { color: #6E7C88; } .rank li:nth-child(3) .no { color: #C58B5A; }
+  .rank li .nm { flex: 1; font-weight: 700; color: #2B2B2B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rank li .lv { font-size: 12px; color: #8A867E; }
+  .rank li .sc { font-weight: 800; color: #6B7A4F; font-variant-numeric: tabular-nums; }
+  .rank li.me { background: #FFF8E6; border-radius: 8px; }
   .newrec { display: inline-block; margin-left: 6px; font-size: 12px; font-weight: 800; color: #fff; background: #E0A93B; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
   .hud { display: flex; gap: 8px; width: 100%; max-width: 420px; margin-bottom: 16px; }
   .box {
@@ -325,6 +342,12 @@
     { min: 30, cls: 'silver', name: 'SILVER', title: '반쪽장터 전 상품 15% 할인', code: 'BANJJOK-SILVER30' },
     { min: 20, cls: 'bronze', name: 'BRONZE', title: '반쪽장터 전 상품 10% 할인', code: 'BANJJOK-BRONZE20' }
   ];
+
+  // ── 모두가 함께 보는 순위표 ──
+  // 구글 시트 Apps Script 웹 앱 주소를 아래 따옴표 안에 넣으면 순위표가 켜져요.
+  const RANK_URL = '';
+  let nickname = '';
+  try { nickname = localStorage.getItem('banjjogiNick') || ''; } catch (e) {}
 
   let bestLevel = 0; // 통과한 최고 레벨
   try { bestLevel = Math.min(Number(localStorage.getItem('banjjogiBestLevel')) || 0, LEVELS.length); } catch (e) {}
@@ -611,7 +634,7 @@
           '<div class="coupon-title">배송비 무료 쿠폰</div>' +
           '<div class="coupon-code">BANJJOK-FREE</div>' +
           '<div class="coupon-note">수업용 가상 쿠폰</div>' +
-        '</div>' + totalLine + tierBox +
+        '</div>' + totalLine + tierBox + rankBox() +
         '<button id="mainBtn">다시 하기</button>';
       bind('mainBtn', () => startLevel(1));
     } else if (passed) {
@@ -619,7 +642,7 @@
         '<h2>레벨 ' + level + ' 통과</h2>' + result +
         '<p>다음 레벨 목표: <b style="color:#2B2B2B">' + LEVELS[level].goal + '점</b><br>' +
         '이번엔 더 많이, 더 빨리 나와요.</p>' +
-        totalLine + tierBox +
+        totalLine + tierBox + rankBox() +
         levelMap(level + 1, bestLevel) +
         '<button id="mainBtn">레벨 ' + (level + 1) + ' 시작</button>' +
         '<button id="subBtn" class="ghost">레벨 ' + level + ' 다시 하기</button>';
@@ -628,12 +651,13 @@
     } else {
       card.innerHTML =
         '<h2>레벨 ' + level + ' 실패</h2>' + result +
-        '<p class="fail">아쉽네요. 다시 도전해 보세요.</p>' + totalLine + tierBox +
+        '<p class="fail">아쉽네요. 다시 도전해 보세요.</p>' + totalLine + tierBox + rankBox() +
         '<button id="mainBtn">레벨 ' + level + ' 다시 하기</button>' +
         (level > 1 ? '<button id="subBtn" class="ghost">레벨 1부터 다시</button>' : '');
       bind('mainBtn', () => startLevel(level));
       if (level > 1) bind('subBtn', () => startLevel(1));
     }
+    bindRank(score, level);
     overlay.classList.remove('hidden');
   }
 
@@ -654,6 +678,61 @@
       html += '<p class="tier-next">' + (next.min - t) + '점 더 얻으면 ' + next.name + ' 쿠폰!</p>';
     }
     return html;
+  }
+
+  const esc = (t) => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const cleanNick = (t) => String(t).replace(/[<>&"'\\]/g, '').replace(/^[=+\-@]+/, '').trim().slice(0, 10);
+
+  function rankApi(params) {
+    const q = new URLSearchParams(params).toString();
+    return fetch(RANK_URL + (RANK_URL.includes('?') ? '&' : '?') + q).then(r => r.json());
+  }
+  function rankList(top, me) {
+    if (!top || !top.length) return '<p class="msg">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>';
+    return '<ol>' + top.map((r, i) =>
+      '<li' + (me && r.name === me ? ' class="me"' : '') + '><span class="no">' + (i + 1) + '</span>' +
+      '<span class="nm">' + esc(r.name) + '</span><span class="lv">Lv' + esc(r.level) + '</span>' +
+      '<span class="sc">' + esc(r.score) + '점</span></li>').join('') + '</ol>';
+  }
+  // 결과 화면 아래: 별명 입력 → 순위표에 올리기
+  function rankBox() {
+    if (!RANK_URL) return '<div class="rank"><h3>🏆 모두의 순위표</h3><p class="msg">순위표는 준비 중이에요.</p></div>';
+    return '<div class="rank" id="rankBox"><h3>🏆 모두의 순위표에 올리기</h3>' +
+      '<div class="row"><input id="nick" maxlength="10" placeholder="별명 (최대 10자)" value="' + esc(nickname) + '" autocomplete="off">' +
+      '<button id="rankBtn" type="button">올리기</button></div>' +
+      '<p class="hint">실명 말고 별명만 적어 주세요.</p><div id="rankOut"></div></div>';
+  }
+  function bindRank(scoreNow, levelNow) {
+    const btn = document.getElementById('rankBtn');
+    if (!btn) return;
+    const out = document.getElementById('rankOut');
+    const input = document.getElementById('nick');
+    btn.addEventListener('click', () => {
+      const name = cleanNick(input.value);
+      if (!name) { out.innerHTML = '<p class="msg">별명을 적어 주세요.</p>'; input.focus(); return; }
+      nickname = name;
+      try { localStorage.setItem('banjjogiNick', name); } catch (e) {}
+      btn.disabled = true; btn.textContent = '…';
+      rankApi({ action: 'add', name: name, score: scoreNow, level: levelNow })
+        .then(d => {
+          if (!d.ok) throw new Error();
+          document.querySelector('#rankBox .row').remove();
+          document.querySelector('#rankBox .hint').remove();
+          document.querySelector('#rankBox h3').textContent = '🏆 모두의 순위표 TOP 10';
+          out.innerHTML = '<p class="msg"><b>' + esc(name) + '</b> 님 ' + scoreNow + '점 등록 완료!</p>' + rankList(d.top, name);
+        })
+        .catch(() => { btn.disabled = false; btn.textContent = '올리기'; out.innerHTML = '<p class="msg">연결이 안 됐어요. 잠시 후 다시 눌러 주세요.</p>'; });
+    });
+  }
+  // 시작 화면의 "순위표 보기"
+  function showRanking() {
+    card.innerHTML = '<h2>🏆 모두의 순위표</h2><div class="rank"><div id="rankOut"><p class="msg">불러오는 중…</p></div></div>' +
+      '<button id="mainBtn">돌아가기</button>';
+    bind('mainBtn', showIntro);
+    if (!RANK_URL) { document.getElementById('rankOut').innerHTML = '<p class="msg">순위표는 준비 중이에요.</p>'; return; }
+    rankApi({ action: 'top' })
+      .then(d => { const o = document.getElementById('rankOut'); if (o) o.innerHTML = rankList(d.top, nickname); })
+      .catch(() => { const o = document.getElementById('rankOut'); if (o) o.innerHTML = '<p class="msg">불러오지 못했어요.</p>'; });
   }
 
   function bind(id, fn) { document.getElementById(id).addEventListener('click', fn); }
@@ -684,8 +763,10 @@
       '<button id="mainBtn">레벨 1 시작</button>' +
       (bestLevel > 0 && bestLevel < MAX_LEVEL
         ? '<button id="subBtn" class="ghost">레벨 ' + (bestLevel + 1) + '부터 이어 하기</button>' : '');
+    card.insertAdjacentHTML('beforeend', '<button id="rankView" class="ghost">🏆 모두의 순위표 보기</button>');
     bind('mainBtn', () => startLevel(1));
     if (bestLevel > 0 && bestLevel < MAX_LEVEL) bind('subBtn', () => startLevel(bestLevel + 1));
+    bind('rankView', showRanking);
   }
 
   bestEl.textContent = bestScore;
