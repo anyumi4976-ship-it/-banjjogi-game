@@ -249,7 +249,7 @@ header{animation:fxDown .7s ease-out both}
     <div style="font-size:14px;color:#6B7A4F;font-weight:700;letter-spacing:0.08em;">MINI GAME</div>
     <h2 style="margin:0;font-size:clamp(28px,4vw,40px);letter-spacing:-0.03em;font-weight:800;color:#2B2B2B;">반쪽이 잡기</h2>
     <p style="margin:0;font-size:16px;line-height:1.6;color:#55524C;max-width:520px;">시든 채소와 폭탄, 전남친을 피해<br>반쪽이만 골라 잡으세요.<br>한 판에 20 · 30 · 40점을 넘기면 등급별 할인 쿠폰,<br>레벨 5까지 통과하면 배송비 무료 쿠폰을 드려요.<br><span style="font-size:13px;color:#8A867E;">모든 쿠폰은 수업용 가상 쿠폰입니다</span></p>
-    <a href="https://anyumi4976-ship-it.github.io/-banjjogi-game/?v=6" target="_blank" rel="noopener" style="margin-top:8px;display:inline-block;background:#6B7A4F;color:#fff;font-size:17px;font-weight:800;border-radius:999px;padding:14px 32px;">게임 하러 가기 →</a>
+    <a href="https://anyumi4976-ship-it.github.io/-banjjogi-game/?v=7" target="_blank" rel="noopener" style="margin-top:8px;display:inline-block;background:#6B7A4F;color:#fff;font-size:17px;font-weight:800;border-radius:999px;padding:14px 32px;">게임 하러 가기 →</a>
   </div>
 </section>
 
@@ -344,6 +344,25 @@ header{animation:fxDown .7s ease-out both}
           <div style="display:flex;justify-content:space-between;font-size:15px;"><span>{{ o.name }} × {{ o.qty }}</span><span>{{ o.sumText }}</span></div>
         </sc-for>
         <div style="display:flex;justify-content:space-between;font-size:15px;color:#55524C;"><span>배송비</span><span>{{ shippingText }}</span></div>
+        <sc-if value="{{ hasCoupon }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;justify-content:space-between;font-size:15px;color:#B85042;font-weight:700;"><span>{{ couponLineLabel }}</span><span>{{ couponLineAmount }}</span></div>
+        </sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:13px;color:#8A867E;font-weight:600;">쿠폰</span><span style="font-size:12px;color:#8A867E;">{{ walletCountText }}</span></div>
+        <sc-if value="{{ walletEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:13px;line-height:1.55;color:#8A867E;background:#F5F2EC;border-radius:10px;padding:12px 14px;">아직 받은 쿠폰이 없어요. 반쪽이 잡기 게임에서 쿠폰을 받아 보세요.</div>
+        </sc-if>
+        <sc-for list="{{ walletList }}" as="w" hint-placeholder-count="0">
+          <button onClick="{{ w.toggle }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1.5px dashed {{ w.border }};background:{{ w.bg }};border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;">
+            <span style="display:flex;flex-direction:column;gap:2px;"><span style="font-size:14px;font-weight:800;color:#2B2B2B;">{{ w.title }}</span><span style="font-size:12px;color:#8A867E;letter-spacing:0.02em;">{{ w.code }}</span></span>
+            <span style="flex:none;font-size:12px;font-weight:800;color:{{ w.tagColor }};">{{ w.tag }}</span>
+          </button>
+        </sc-for>
+        <span style="display:flex;gap:8px;">
+          <input value="{{ couponInput }}" onChange="{{ setCouponInput }}" placeholder="쿠폰 코드 입력" autocomplete="off" style="border:1px solid #DDD7CB;border-radius:10px;padding:12px 14px;font:inherit;font-size:14px;color:#2B2B2B;outline:none;background:#fff;flex:1;min-width:0;text-transform:uppercase;">
+          <button onClick="{{ applyCouponCode }}" style="flex:none;border:1px solid #2B2B2B;background:#fff;color:#2B2B2B;border-radius:10px;padding:0 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">적용</button>
+        </span>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
         <div style="font-size:13px;color:#8A867E;font-weight:600;">결제 수단</div>
@@ -482,11 +501,26 @@ const PRODUCTS = [
   { id: 'kit', name: '소분 보관 키트', desc: '지퍼백, 소분 용기, 라벨 스티커.\n사 온 날 바로 나눠 담기.', price: 8900 }
 ];
 const won = n => n.toLocaleString('ko-KR') + '원';
+// 반쪽이 잡기 게임 쿠폰 (수업용 가상 쿠폰)
+const COUPONS = {
+  'BANJJOK-BRONZE20': { title: 'BRONZE 10% 할인', rate: 0.10 },
+  'BANJJOK-SILVER30': { title: 'SILVER 15% 할인', rate: 0.15 },
+  'BANJJOK-GOLD40':   { title: 'GOLD 20% 할인', rate: 0.20 },
+  'BANJJOK-FREE':     { title: '배송비 무료', freeShip: true }
+};
+const readLS = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
 class Component extends DCLogic {
   state = { cart: {}, modal: null, choiceId: null, buyNowId: null, from: null, depositor: '', toast: '', copied: false, doneText: '',
     receipt: 'none', receiptNo: '', cardCo: '', cardNo: '', cardExp: '', cardCvc: '', telco: '', phoneNo: '',
-    otpCode: '', otpInput: '', otpUntil: 0, otpVerified: false, agree: false, now: Date.now(), order: null };
+    otpCode: '', otpInput: '', otpUntil: 0, otpVerified: false, agree: false, now: Date.now(), order: null,
+    wallet: [], used: [], coupon: '', couponInput: '' };
+  loadWallet() {
+    const used = readLS('banjjokUsedCoupons');
+    const wallet = readLS('banjjokWallet').map(c => c.code).filter(c => COUPONS[c] && used.indexOf(c) < 0);
+    return { wallet, used, coupon: '', couponInput: '' };
+  }
   resetPay() {
     return { depositor: '', receipt: 'none', receiptNo: '', cardCo: '', cardNo: '', cardExp: '', cardCvc: '', telco: '', phoneNo: '',
       otpCode: '', otpInput: '', otpUntil: 0, otpVerified: false, agree: false };
@@ -529,7 +563,10 @@ class Component extends DCLogic {
     const orderItems = (from === 'now' && buyNowId ? [{ ...byId[buyNowId], qty: 1 }] : cartItems)
       .map(o => ({ name: o.name, qty: o.qty, sumText: won(o.price * o.qty) }));
     const orderSub = from === 'now' && buyNowId ? byId[buyNowId].price : sub;
-    const orderTotal = orderSub + ship;
+    const cp = COUPONS[this.state.coupon] || null;
+    const shipFinal = cp && cp.freeShip ? 0 : ship;
+    const couponOff = cp ? (cp.rate ? Math.floor(orderSub * cp.rate / 10) * 10 : ship) : 0;
+    const orderTotal = orderSub - (cp && cp.rate ? couponOff : 0) + shipFinal;
     const choice = choiceId ? { name: byId[choiceId].name, priceText: won(byId[choiceId].price) } : { name: '', priceText: '' };
     const account = this.props.accountNumber || '352-1825-0066-13';
     const pay = this.state.pay || 'bank';
@@ -546,6 +583,13 @@ class Component extends DCLogic {
     const otpLeft = st.otpUntil ? Math.max(0, Math.ceil((st.otpUntil - st.now) / 1000)) : 0;
     const TEST = { card: '4111 1111 1111 1111' };
     const methodName = pay === 'bank' ? '무통장입금' : pay === 'card' ? '카드 결제' : '휴대폰 결제';
+    const applyCoupon = (code) => {
+      if (!COUPONS[code]) { this.showToast('없는 쿠폰 코드예요'); return; }
+      if (st.used.indexOf(code) >= 0) { this.showToast('이미 사용한 쿠폰이에요'); return; }
+      if (COUPONS[code].freeShip && !ship) { this.showToast('배송비가 이미 무료예요'); return; }
+      this.setState({ coupon: code, couponInput: '' });
+      this.showToast('쿠폰을 적용했어요');
+    };
     const payMethods = METHODS.map(([id, label]) => {
       const on = pay === id;
       return { label, border: on ? '#6B7A4F' : '#DDD7CB', bg: on ? '#F1F3EC' : '#fff', dot: on ? '#6B7A4F' : 'transparent', select: () => this.setState({ pay: id }) };
@@ -562,6 +606,18 @@ class Component extends DCLogic {
       isChoice: modal === 'choice', isCart: modal === 'cart', isCheckout: modal === 'checkout', isDone: modal === 'done', isProcessing: modal === 'processing',
       processingText: pay === 'card' ? '카드사 승인 요청 중…' : pay === 'phone' ? '통신사 결제 승인 중…' : '주문 접수 중…',
       dueText,
+      hasCoupon: !!cp, couponLineLabel: cp ? `쿠폰 (${cp.title})` : '', couponLineAmount: cp ? `-${won(couponOff)}` : '',
+      walletEmpty: st.wallet.length === 0,
+      walletCountText: st.wallet.length ? `사용 가능한 쿠폰 ${st.wallet.length}장` : '',
+      walletList: st.wallet.map(code => {
+        const on = st.coupon === code;
+        return { code, title: COUPONS[code].title, tag: on ? '적용됨 ✓' : '적용하기', tagColor: on ? '#55613D' : '#8A867E',
+          border: on ? '#6B7A4F' : '#DDD7CB', bg: on ? '#F1F3EC' : '#fff',
+          toggle: () => { if (on) this.setState({ coupon: '' }); else applyCoupon(code); } };
+      }),
+      couponInput: st.couponInput,
+      setCouponInput: e => this.setState({ couponInput: e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20) }),
+      applyCouponCode: () => applyCoupon(st.couponInput.trim()),
       receiptOpts: RECEIPTS.map(([id, label]) => ({ label, ...chip(st.receipt === id), select: () => this.setState({ receipt: id, receiptNo: '' }) })),
       needReceiptNo: st.receipt !== 'none', receiptNo: st.receiptNo,
       receiptPh: st.receipt === 'business' ? '사업자등록번호 10자리' : '휴대폰 번호',
@@ -612,8 +668,8 @@ class Component extends DCLogic {
       close: () => this.setState({ modal: null }),
       openCart: () => this.setState({ modal: 'cart' }),
       addToCart: () => { this.setQty(choiceId, (cart[choiceId] || 0) + 1); this.setState({ modal: null }); this.showToast('장바구니에 담았습니다'); },
-      buyNow: () => this.setState({ modal: 'checkout', from: 'now', buyNowId: choiceId, copied: false, ...this.resetPay() }),
-      goCheckoutFromCart: () => this.setState({ modal: 'checkout', from: 'cart', copied: false, ...this.resetPay() }),
+      buyNow: () => this.setState({ modal: 'checkout', from: 'now', buyNowId: choiceId, copied: false, ...this.resetPay(), ...this.loadWallet() }),
+      goCheckoutFromCart: () => this.setState({ modal: 'checkout', from: 'cart', copied: false, ...this.resetPay(), ...this.loadWallet() }),
       back: () => this.setState({ modal: from === 'cart' ? 'cart' : 'choice', choiceId: from === 'now' ? buyNowId : choiceId }),
       setDepositor: e => this.setState({ depositor: e.target.value }),
       copyAccount: () => { try { navigator.clipboard.writeText(account.replace(/-/g, '')); } catch (e) {} this.setState({ copied: true }); },
@@ -656,6 +712,12 @@ class Component extends DCLogic {
           text = '이번 달 휴대폰 요금에 함께 청구돼요. (가상)';
           const ph = digits(st.phoneNo);
           rows = [{ k: '주문번호', v: orderNo }, { k: '결제 수단', v: `휴대폰 ${st.telco} ${ph.slice(0, 3)}-****-${ph.slice(-4)}` }, { k: '결제 금액', v: won(orderTotal) }];
+        }
+        if (cp) {
+          const at = rows.findIndex(r => r.k === '결제 금액' || r.k === '입금 금액');
+          rows.splice(at < 0 ? rows.length : at, 0, { k: '쿠폰', v: `${cp.title} (-${won(couponOff)})` });
+          writeLS('banjjokUsedCoupons', st.used.concat([st.coupon]));
+          writeLS('banjjokWallet', readLS('banjjokWallet').filter(c => c.code !== st.coupon));
         }
         const clearCart = st.from === 'cart';
         this.setState({ modal: 'processing' });

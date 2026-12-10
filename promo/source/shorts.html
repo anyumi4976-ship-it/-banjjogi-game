@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반쪽장터 홍보 쇼츠</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  #stage { position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden; background: #F5F2EC; color: #2B2B2B; transform-origin: center; }
+  .layer { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .abs { position: absolute; will-change: opacity, transform; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  /* 1. 훅 */
+  #s1 { background: #EDE8DE; }
+  #hookImg { left: 90px; top: 700px; width: 900px; height: 746px; object-fit: cover; border-radius: 48px; box-shadow: 0 30px 80px rgba(43,43,43,.18); }
+  #hook1 { top: 250px; font-size: 118px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.1; }
+  #hook2 { top: 400px; font-size: 168px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.1; color: #B85042; }
+  #hookStamp { left: 640px; top: 1040px; width: 330px; height: 330px; border-radius: 50%; background: #B85042; color: #FBFAF6; font-size: 66px; font-weight: 900; line-height: 1.1; display: flex; align-items: center; justify-content: center; text-align: center; transform: rotate(-12deg); }
+
+  /* 2. 브랜드 */
+  #s2 { background: #6B7A4F; color: #FBFAF6; }
+  #b0 { top: 360px; font-size: 64px; font-weight: 800; color: #E6EBDA; }
+  #bLogo { left: 390px; top: 540px; width: 300px; height: 300px; }
+  #b1 { top: 900px; font-size: 200px; font-weight: 900; letter-spacing: -0.05em; }
+  #b2 { top: 1150px; font-size: 76px; font-weight: 800; color: #F2D58E; }
+
+  /* 3. 상품 */
+  #s3 { background: #F5F2EC; }
+  #pHead { top: 230px; font-size: 76px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; }
+  #pHead b { color: #6B7A4F; }
+  .card { left: 90px; top: 470px; width: 900px; background: #FBFAF6; border-radius: 48px; overflow: hidden; box-shadow: 0 30px 80px rgba(43,43,43,.14); }
+  .card img { display: block; width: 900px; height: 675px; object-fit: cover; }
+  .card .info { padding: 40px 52px 48px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+  .card .nm { font-size: 66px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.15; }
+  .card .ds { margin-top: 12px; font-size: 38px; font-weight: 600; color: #55524C; }
+  .card .pr { font-size: 70px; font-weight: 900; color: #6B7A4F; white-space: nowrap; }
+  .ai { position: absolute; right: 24px; top: 24px; font-size: 26px; font-weight: 600; color: #fff; background: rgba(43,43,43,.7); border-radius: 10px; padding: 6px 14px; }
+  #dots { top: 1380px; display: flex; justify-content: center; gap: 16px; }
+  #dots i { width: 22px; height: 22px; border-radius: 11px; background: #DDD7CB; }
+  #dots i.on { width: 60px; background: #6B7A4F; }
+
+  /* 4. 게임 */
+  #s4 { background: #EDE8DE; }
+  #gHead { top: 200px; font-size: 96px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.15; }
+  #gHead b { color: #6B7A4F; }
+  #gPhone { left: 300px; top: 500px; width: 480px; height: 1039px; object-fit: cover; object-position: top; border: 18px solid #2B2B2B; border-radius: 70px; background: #F5F2EC; box-shadow: 0 30px 80px rgba(43,43,43,.2); }
+  #gBadge { left: 640px; top: 620px; width: 360px; padding: 30px 26px; border-radius: 36px; background: #E0A93B; color: #2B2B2B; text-align: center; transform: rotate(8deg); }
+  #gBadge .big { font-size: 92px; font-weight: 900; line-height: 1; }
+  #gBadge .sm { margin-top: 8px; font-size: 36px; font-weight: 800; }
+
+  /* 5. 행동 안내 */
+  #s5 { background: #2B2B2B; color: #F5F2EC; }
+  #c1 { top: 200px; font-size: 120px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; }
+  #c1 b { color: #E0A93B; }
+  #cQr { left: 240px; top: 560px; width: 600px; height: 725px; object-fit: contain; border-radius: 40px; }
+  #cUrl { top: 1310px; font-size: 40px; font-weight: 700; color: #DDD7CB; line-height: 1.4; }
+  #cNote { top: 1455px; font-size: 30px; font-weight: 600; color: #9C978C; }
+
+  /* 자막 */
+  #sub { left: 70px; right: 70px; top: 1560px; text-align: center; opacity: 0; }
+  #sub span { display: inline-block; max-width: 940px; font-size: 52px; font-weight: 800; line-height: 1.35; color: #FFFFFF; background: rgba(20,20,18,.82); border-radius: 18px; padding: 16px 30px; }
+
+  #flash { position: absolute; inset: 0; background: #FFFFFF; opacity: 0; pointer-events: none; }
+  #replay { position: fixed; right: 20px; bottom: 20px; z-index: 5; font: inherit; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; padding: 12px 20px; background: #F5F2EC; cursor: pointer; }
+  body.rec #replay { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- 1. 0~3초: 훅 -->
+  <div class="layer" id="s1">
+    <div class="abs center" id="hook1">양배추 한 통 사서</div>
+    <div class="abs center" id="hook2">반은 버렸죠?</div>
+    <img class="abs" id="hookImg" src="img/hero-cabbage.png" alt="">
+    <div class="abs" id="hookStamp">또<br>버림…</div>
+  </div>
+  <!-- 2. 3~5.5초: 브랜드 -->
+  <div class="layer" id="s2">
+    <div class="abs center" id="b0">그래서 만들었어요</div>
+    <svg class="abs" id="bLogo" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="#FBFAF6" stroke="#FBFAF6" stroke-width="1.5"/><path d="M14 1.5 A12.5 12.5 0 0 0 14 26.5 Z" fill="#2B2B2B"/></svg>
+    <div class="abs center" id="b1">반쪽장터</div>
+    <div class="abs center" id="b2">딱 필요한 만큼만</div>
+  </div>
+  <!-- 3. 5.5~10.5초: 상품 -->
+  <div class="layer" id="s3">
+    <div class="abs center" id="pHead">반만 담아 보내요<br><b>소분 상품 4종</b></div>
+    <div class="abs card" id="k0"><img src="img/product-veg.png" alt=""><span class="ai">AI 생성 이미지</span><div class="info"><div><div class="nm">반쪽 채소 박스</div><div class="ds">양배추 1/2통 · 대파 반 단</div></div><div class="pr">9,900원</div></div></div>
+    <div class="abs card" id="k1"><img src="img/product-grain.png" alt=""><span class="ai">AI 생성 이미지</span><div class="info"><div><div class="nm">한 끼 곡물 파우치</div><div class="ds">한 끼씩 나눈 잡곡 7개</div></div><div class="pr">6,900원</div></div></div>
+    <div class="abs card" id="k2"><img src="img/product-protein.png" alt=""><span class="ai">AI 생성 이미지</span><div class="info"><div><div class="nm">반쪽 단백질 박스</div><div class="ds">두부 반 모 · 달걀 6구</div></div><div class="pr">12,900원</div></div></div>
+    <div class="abs card" id="k3"><img src="img/product-kit.png" alt=""><span class="ai">AI 생성 이미지</span><div class="info"><div><div class="nm">소분 보관 키트</div><div class="ds">지퍼백 · 소분 용기 · 라벨</div></div><div class="pr">8,900원</div></div></div>
+    <div class="abs center" id="dots"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <!-- 4. 10.5~13.5초: 게임 -->
+  <div class="layer" id="s4">
+    <div class="abs center" id="gHead"><b>반쪽이</b> 잡고<br>쿠폰 받기</div>
+    <img class="abs" id="gPhone" src="img/g_play.png" alt="">
+    <div class="abs" id="gBadge"><div class="big">20%</div><div class="sm">할인 쿠폰</div></div>
+  </div>
+  <!-- 5. 13.5~18초: 행동 안내 -->
+  <div class="layer" id="s5">
+    <div class="abs center" id="c1">지금 <b>QR</b> 찍고<br>반쪽장터 방문!</div>
+    <img class="abs" id="cQr" src="img/qr.png" alt="">
+    <div class="abs center" id="cUrl">anyumi4976-ship-it.github.io<br>/-banjjogi-game/market</div>
+    <div class="abs center" id="cNote">수업용 가상 상점 · 가상 쿠폰</div>
+  </div>
+
+  <div class="abs" id="sub"><span id="subText"></span></div>
+  <div id="flash"></div>
+</div>
+<button id="replay" type="button">↻ 다시보기</button>
+
+<script>
+(function () {
+  var DURATION = 18;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+  function fit() {
+    var s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.margin = ((1920 * s - 1920) / 2) + 'px ' + ((1080 * s - 1080) / 2) + 'px';
+  }
+  window.addEventListener('resize', fit); fit();
+
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var eo = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var back = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  var shake = function (t, a, len, amp) { var p = seg(t, a, a + len); return (p <= 0 || p >= 1) ? 0 : Math.sin(p * Math.PI * 9) * amp * (1 - p); };
+  function set(el, o, tf) { el.style.opacity = o; el.style.transform = tf || ''; }
+  // 장면 a~b 동안 보이고, 들어올 때/나갈 때 짧게 전환
+  function scene(id, t, a, b) {
+    var on = t >= a && t < b;
+    var o = on ? Math.min(seg(t, a, a + 0.15), 1 - seg(t, b - 0.1, b)) : 0;
+    if (a === 0) o = on ? 1 - seg(t, b - 0.1, b) : 0;
+    if (b >= DURATION) o = t >= a ? seg(t, a, a + 0.15) : 0;
+    $(id).style.opacity = o;
+    return on || (b >= DURATION && t >= a);
+  }
+
+  // 자막: [시작, 끝, 문장]
+  var SUBS = [
+    [0.2, 3.0, '혼자 살면 장 볼 때마다 꼭 남잖아요'],
+    [3.0, 5.5, '필요한 만큼만 사는 쇼핑몰, 반쪽장터'],
+    [5.5, 10.5, '반 통 · 반 모 · 한 끼 단위로 담아 보내요'],
+    [10.5, 13.5, '반쪽이 잡기 게임하고 할인 쿠폰까지'],
+    [13.5, 18.0, 'QR 찍고 반쪽장터에 방문해 보세요']
+  ];
+  var subEl = $('sub'), subText = $('subText');
+
+  function render(t) {
+    // 1. 훅 (0~3초): 0.2초 만에 문구가 쾅
+    if (scene('s1', t, 0, 3)) {
+      var a = seg(t, 0.05, 0.35), b2 = seg(t, 0.75, 1.05);
+      set($('hook1'), a > 0 ? 1 : 0, 'scale(' + (2.2 - 1.2 * back(a)) + ')');
+      set($('hook2'), b2 > 0 ? 1 : 0, 'translateX(' + shake(t, 1.05, 0.4, 24) + 'px) scale(' + (2.6 - 1.6 * back(b2)) + ')');
+      var im = eo(seg(t, 0, 0.6));
+      set($('hookImg'), im, 'scale(' + (1.12 - 0.12 * im + 0.03 * seg(t, 0.6, 3)) + ')');
+      var st = seg(t, 1.6, 1.85);
+      set($('hookStamp'), st > 0 ? 1 : 0, 'rotate(-12deg) scale(' + (2 - back(st)) + ')');
+    }
+    // 2. 브랜드 (3~5.5초)
+    if (scene('s2', t, 3, 5.5)) {
+      var p0 = eo(seg(t, 3.0, 3.3)), lg = seg(t, 3.25, 3.6), p1 = seg(t, 3.5, 3.8), p2 = eo(seg(t, 3.9, 4.2));
+      set($('b0'), p0, 'translateY(' + (1 - p0) * 30 + 'px)');
+      set($('bLogo'), lg > 0 ? 1 : 0, 'rotate(' + (1 - eo(lg)) * -180 + 'deg) scale(' + (0.4 + 0.6 * back(lg)) + ')');
+      set($('b1'), p1 > 0 ? 1 : 0, 'scale(' + (1.8 - 0.8 * back(p1)) + ')');
+      set($('b2'), p2, 'translateY(' + (1 - p2) * 40 + 'px)');
+    }
+    // 3. 상품 4종 (5.5~10.5초, 1.25초씩)
+    if (scene('s3', t, 5.5, 10.5)) {
+      var h = eo(seg(t, 5.5, 5.8));
+      set($('pHead'), h, 'translateY(' + (1 - h) * 30 + 'px)');
+      var dots = document.querySelectorAll('#dots i');
+      for (var i = 0; i < 4; i++) {
+        var s0 = 5.6 + i * 1.22, e0 = s0 + 1.22;
+        var el = $('k' + i);
+        if (t >= s0 && (t < e0 || i === 3)) {
+          var pin = eo(seg(t, s0, s0 + 0.28));
+          var pout = i === 3 ? 0 : seg(t, e0 - 0.18, e0);
+          set(el, 1, 'translateX(' + ((1 - pin) * 1100 - pout * 1100) + 'px) rotate(' + ((1 - pin) * 6) + 'deg)');
+        } else set(el, 0);
+        dots[i].className = (t >= s0 && (t < e0 || (i === 3 && t >= s0))) ? 'on' : '';
+      }
+    }
+    // 4. 게임 (10.5~13.5초)
+    if (scene('s4', t, 10.5, 13.5)) {
+      var gh = eo(seg(t, 10.5, 10.8)), ph = eo(seg(t, 10.6, 11.0)), bd = seg(t, 11.3, 11.6);
+      set($('gHead'), gh, 'translateY(' + (1 - gh) * 30 + 'px)');
+      set($('gPhone'), ph, 'translateY(' + (1 - ph) * 300 + 'px)');
+      set($('gBadge'), bd > 0 ? 1 : 0, 'rotate(8deg) scale(' + (2 - back(bd)) + ') translateX(' + shake(t, 11.6, 0.35, 14) + 'px)');
+    }
+    // 5. 행동 안내 (13.5~18초, 끝까지 유지)
+    if (scene('s5', t, 13.5, DURATION)) {
+      var c = seg(t, 13.5, 13.8), q = eo(seg(t, 13.9, 14.3)), u = eo(seg(t, 14.3, 14.6));
+      set($('c1'), c > 0 ? 1 : 0, 'scale(' + (1.8 - 0.8 * back(c)) + ')');
+      var pulse = t > 14.6 ? 1 + 0.025 * Math.sin((t - 14.6) * Math.PI * 2 / 1.2) : 1;
+      set($('cQr'), q, 'scale(' + ((0.7 + 0.3 * q) * pulse) + ')');
+      set($('cUrl'), u, 'translateY(' + (1 - u) * 24 + 'px)');
+      set($('cNote'), u);
+    }
+    // 자막
+    var cur = null;
+    SUBS.forEach(function (s) { if (t >= s[0] && t < s[1] + (s[1] >= DURATION ? 1 : 0)) cur = s; });
+    if (cur) {
+      if (subText.textContent !== cur[2]) subText.textContent = cur[2];
+      var so = eo(seg(t, cur[0], cur[0] + 0.15));
+      set(subEl, so, 'translateY(' + (1 - so) * 16 + 'px)');
+    } else set(subEl, 0);
+    // 번쩍 (쾅 하는 순간)
+    var f = 0;
+    [[1.05, 0.5], [3.0, 0.4], [10.5, 0.3], [13.5, 0.45]].forEach(function (k) { if (t >= k[0]) f = Math.max(f, k[1] * (1 - seg(t, k[0], k[0] + 0.25))); });
+    $('flash').style.opacity = f;
+  }
+
+  var start = 0, raf = 0;
+  function loop(now) { var t = (now - start) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) raf = requestAnimationFrame(loop); }
+  function play() { cancelAnimationFrame(raf); start = performance.now(); raf = requestAnimationFrame(loop); }
+  $('replay').addEventListener('click', play);
+  if (/[?&]rec=1/.test(location.search)) { document.body.classList.add('rec'); window.__seek = render; render(0); }
+  else { render(0); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(play); }
+})();
+</script>
+</body>
+</html>

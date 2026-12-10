@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반쪽장터 모션그래픽</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  #stage { position: relative; width: 1920px; height: 1080px; flex: none; overflow: hidden; background: #F5F2EC; color: #2B2B2B; transform-origin: center; }
+  .abs { position: absolute; will-change: opacity, transform; opacity: 0; }
+  .center { left: 0; right: 0; text-align: center; }
+  .eyebrow { font-size: 30px; font-weight: 700; letter-spacing: .14em; color: #6B7A4F; }
+
+  #bgSand { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #EDE8DE; }
+  #mark { left: 760px; top: 190px; width: 400px; height: 400px; opacity: 1; overflow: visible; }
+  #line1 { top: 680px; font-size: 76px; font-weight: 800; letter-spacing: -0.03em; }
+  #line2 { top: 680px; font-size: 76px; font-weight: 800; letter-spacing: -0.03em; }
+  #line2 b { color: #6B7A4F; }
+
+  #word { top: 640px; font-size: 168px; font-weight: 900; letter-spacing: -0.05em; line-height: 1; }
+  #word span { display: inline-block; opacity: 0; }
+  #wordEn { top: 840px; font-size: 34px; font-weight: 700; letter-spacing: .3em; color: #8A867E; }
+
+  #key { top: 300px; font-size: 128px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.15; }
+  #key b { color: #6B7A4F; }
+  #chips { top: 640px; display: flex; justify-content: center; gap: 24px; opacity: 1; }
+  .chip { font-size: 44px; font-weight: 700; color: #2B2B2B; background: #FBFAF6; border: 2px solid #DDD7CB; border-radius: 999px; padding: 18px 44px; opacity: 0; }
+
+  #prodHead { top: 120px; }
+  #prodTitle { top: 170px; font-size: 76px; font-weight: 900; letter-spacing: -0.035em; }
+  .prod { top: 330px; width: 390px; background: #FBFAF6; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px rgba(43,43,43,.10); }
+  .prod img { display: block; width: 390px; height: 292px; object-fit: cover; }
+  .prod .t { padding: 24px 28px 28px; }
+  .prod .n { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .prod .u { margin-top: 6px; font-size: 26px; font-weight: 600; color: #55524C; }
+  #ai { right: 120px; top: 880px; font-size: 22px; font-weight: 600; color: #8A867E; }
+
+  #endMark { left: 560px; top: 380px; width: 180px; height: 180px; }
+  #endWord { left: 780px; top: 372px; font-size: 150px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.2; }
+  #endSub { left: 0; right: 0; top: 640px; text-align: center; font-size: 56px; font-weight: 700; color: #55524C; letter-spacing: -0.02em; }
+  #endUrl { left: 0; right: 0; top: 860px; text-align: center; font-size: 28px; font-weight: 600; color: #8A867E; }
+  #bar { position: absolute; left: 0; bottom: 0; height: 8px; width: 0; background: #6B7A4F; opacity: 1; }
+  #replay { position: fixed; right: 20px; bottom: 20px; z-index: 9; font: inherit; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; padding: 12px 20px; background: #2B2B2B; color: #F5F2EC; cursor: pointer; }
+  body.rec #replay { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bgSand"></div>
+
+  <!-- 반쪽 동그라미: 한 통 → 반쪽 → 로고 -->
+  <svg class="abs" id="mark" viewBox="0 0 100 100" aria-hidden="true">
+    <circle id="mFull" cx="50" cy="50" r="44" fill="#CFE0A8" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="277" stroke-dashoffset="277"/>
+    <path id="mRight" d="M50 6 A44 44 0 0 1 50 94 Z" fill="#FBFAF6" stroke="#2B2B2B" stroke-width="3" opacity="0"/>
+    <path id="mLeft" d="M50 6 A44 44 0 0 0 50 94 Z" fill="#6B7A4F" stroke="#2B2B2B" stroke-width="3" opacity="0"/>
+    <line id="mCut" x1="50" y1="0" x2="50" y2="100" stroke="#2B2B2B" stroke-width="3" stroke-dasharray="100" stroke-dashoffset="100"/>
+  </svg>
+
+  <div class="abs center" id="line1">한 통은 너무 많고,</div>
+  <div class="abs center" id="line2"><b>반만</b> 필요할 때.</div>
+
+  <div class="abs center" id="word"><span>반</span><span>쪽</span><span>장</span><span>터</span></div>
+  <div class="abs center" id="wordEn">HALF MARKET</div>
+
+  <div class="abs center" id="key">딱 <b>필요한 만큼만</b><br>사는 장보기</div>
+  <div class="abs center" id="chips"><span class="chip" id="c0">소분</span><span class="chip" id="c1">소포장</span><span class="chip" id="c2">보관 팁</span></div>
+
+  <div class="abs center eyebrow" id="prodHead">SHOP</div>
+  <div class="abs center" id="prodTitle">반만 담아 보냅니다</div>
+  <div class="abs prod" id="p0" style="left:150px"><img src="img/product-veg.png" alt=""><div class="t"><div class="n">반쪽 채소 박스</div><div class="u">양배추 1/2통 · 대파 반 단</div></div></div>
+  <div class="abs prod" id="p1" style="left:570px"><img src="img/product-grain.png" alt=""><div class="t"><div class="n">한 끼 곡물 파우치</div><div class="u">한 끼씩 나눈 잡곡 7개</div></div></div>
+  <div class="abs prod" id="p2" style="left:990px"><img src="img/product-protein.png" alt=""><div class="t"><div class="n">반쪽 단백질 박스</div><div class="u">두부 반 모 · 달걀 6구</div></div></div>
+  <div class="abs prod" id="p3" style="left:1410px"><img src="img/product-kit.png" alt=""><div class="t"><div class="n">소분 보관 키트</div><div class="u">지퍼백 · 소분 용기 · 라벨</div></div></div>
+  <div class="abs" id="ai">상품 이미지: AI 생성(ChatGPT)</div>
+
+  <svg class="abs" id="endMark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#FBFAF6" stroke="#2B2B2B" stroke-width="5"/><path d="M50 6 A44 44 0 0 0 50 94 Z" fill="#6B7A4F" stroke="#2B2B2B" stroke-width="5"/></svg>
+  <div class="abs" id="endWord">반쪽장터</div>
+  <div class="abs" id="endSub">필요한 만큼만 사는 장보기 · 소분 · 소포장 · 보관 팁</div>
+  <div class="abs" id="endUrl">anyumi4976-ship-it.github.io/-banjjogi-game/market</div>
+
+  <div id="bar"></div>
+</div>
+<button id="replay" type="button">↻ 다시보기</button>
+
+<script>
+(function () {
+  var DURATION = 22;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + s + ')'; stage.style.margin = ((1080 * s - 1080) / 2) + 'px ' + ((1920 * s - 1920) / 2) + 'px'; }
+  addEventListener('resize', fit); fit();
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var eio = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  var eo = function (x) { return 1 - Math.pow(1 - x, 3); };
+  function set(el, o, tf) { el.style.opacity = o; el.style.transform = tf || ''; }
+  // 부드럽게 나타났다가(in) 사라짐(out)
+  function fade(el, t, a, b, dy) {
+    var i = eo(seg(t, a, a + 0.6)), o = seg(t, b - 0.5, b);
+    set(el, i * (1 - o), 'translateY(' + ((1 - i) * (dy || 30) - o * 20) + 'px)');
+  }
+
+  function render(t) {
+    $('bar').style.width = (seg(t, 0, DURATION) * 100) + '%';
+    var mark = $('mark');
+
+    // 0~6.6초: 한 통(동그라미) → 가운데를 자르고 → 반쪽만 남음
+    var draw = eio(seg(t, 0.3, 1.8));
+    $('mFull').setAttribute('stroke-dashoffset', (277 * (1 - draw)).toFixed(1));
+    $('mFull').style.fillOpacity = seg(t, 1.2, 1.9);
+    $('mCut').setAttribute('stroke-dashoffset', (100 * (1 - eio(seg(t, 3.0, 3.7)))).toFixed(1));
+    var split = eio(seg(t, 3.7, 4.6));
+    $('mFull').style.opacity = 1 - seg(t, 3.7, 3.8);
+    $('mCut').style.opacity = 1 - seg(t, 3.7, 3.9);
+    $('mLeft').style.opacity = t >= 3.7 ? 1 : 0;
+    $('mLeft').setAttribute('transform', 'translate(' + (-8 * split) + ',0)');
+    $('mRight').style.opacity = t >= 3.7 ? 1 - seg(t, 4.4, 5.2) : 0;
+    $('mRight').setAttribute('transform', 'translate(' + (60 * split) + ',0)');
+    // 6.6~8초: 남은 반쪽이 로고가 되며 위로
+    var lg = eio(seg(t, 6.6, 7.6));
+    $('mRight').style.opacity = t >= 6.6 ? seg(t, 6.6, 7.4) : $('mRight').style.opacity;
+    if (t >= 6.6) { $('mRight').setAttribute('transform', 'translate(' + (60 - 60 * lg) + ',0)'); $('mLeft').setAttribute('transform', 'translate(' + (-8 + 8 * lg) + ',0)'); }
+    var mo = t < 11.6 ? 1 : 1 - seg(t, 11.6, 12.1);
+    set(mark, mo, 'translateY(' + (-30 * lg) + 'px) scale(' + (1 - 0.25 * lg) + ')');
+
+    fade($('line1'), t, 1.4, 3.6);
+    fade($('line2'), t, 4.0, 6.6);
+
+    // 7.4~12초: 반 · 쪽 · 장 · 터 한 글자씩
+    var w = $('word'), spans = w.querySelectorAll('span');
+    w.style.opacity = t >= 7.4 && t < 12.1 ? 1 - seg(t, 11.6, 12.1) : 0;
+    spans.forEach(function (s, i) { var p = eo(seg(t, 7.5 + i * 0.25, 8.1 + i * 0.25)); s.style.opacity = p; s.style.transform = 'translateY(' + (1 - p) * 40 + 'px)'; });
+    fade($('wordEn'), t, 8.8, 12.1, 16);
+
+    // 12~16.5초: 핵심 문구
+    fade($('key'), t, 12.3, 16.6, 40);
+    $('chips').style.opacity = t >= 13 && t < 16.6 ? 1 - seg(t, 16.1, 16.6) : 0;
+    ['c0', 'c1', 'c2'].forEach(function (id, i) { var p = eo(seg(t, 13.4 + i * 0.4, 13.9 + i * 0.4)); set($(id), p, 'translateY(' + (1 - p) * 24 + 'px)'); });
+    $('bgSand').style.width = (eio(seg(t, 12.0, 12.8)) * (1 - eio(seg(t, 16.4, 17.0))) * 1920) + 'px';
+
+    // 16.6~19.5초: 상품
+    fade($('prodHead'), t, 16.7, 19.6, 20); fade($('prodTitle'), t, 16.8, 19.6, 20);
+    for (var i = 0; i < 4; i++) fade($('p' + i), t, 17.1 + i * 0.2, 19.6, 60);
+    fade($('ai'), t, 17.8, 19.6, 0);
+
+    // 19.6~22초: 엔드 카드 (끝까지 유지)
+    var e1 = eo(seg(t, 19.7, 20.3)), e2 = eo(seg(t, 19.9, 20.5)), e3 = eo(seg(t, 20.3, 20.9));
+    set($('endMark'), e1, 'rotate(' + (1 - e1) * -90 + 'deg) scale(' + (0.7 + 0.3 * e1) + ')');
+    set($('endWord'), e2, 'translateX(' + (1 - e2) * 40 + 'px)');
+    set($('endSub'), e3, 'translateY(' + (1 - e3) * 20 + 'px)');
+    set($('endUrl'), e3);
+  }
+  var start = 0, raf = 0;
+  function loop(now) { var t = (now - start) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) raf = requestAnimationFrame(loop); }
+  function play() { cancelAnimationFrame(raf); start = performance.now(); raf = requestAnimationFrame(loop); }
+  $('replay').addEventListener('click', play);
+  if (/[?&]rec=1/.test(location.search)) { document.body.classList.add('rec'); window.__seek = render; render(0); }
+  else { render(0); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(play); }
+})();
+</script>
+</body>
+</html>

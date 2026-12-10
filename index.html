@@ -178,6 +178,8 @@
     user-select: all; -webkit-user-select: all;
   }
   .coupon-note { margin-top: 6px; font-size: 13px; color: #8A867E; }
+  .coupon-saved { margin-top: 8px; font-size: 13px; font-weight: 700; color: #55613D; }
+  a.use-coupon { display: block; margin-top: 12px; text-align: center; font-size: 16px; font-weight: 800; color: #fff; background: #2B2B2B; border-radius: 12px; padding: 12px; text-decoration: none; }
   .card p.fail { margin-top: 10px; font-size: 17px; font-weight: 700; color: #2B2B2B; }
   button {
     margin-top: 14px; width: 100%; font-size: 20px; font-weight: 800; color: #fff;
@@ -348,6 +350,20 @@
   const RANK_URL = '';
   let nickname = '';
   try { nickname = localStorage.getItem('banjjogiNick') || ''; } catch (e) {}
+
+  // ── 쿠폰 지갑: 받은 쿠폰을 이 기기에 저장 → 반쪽장터 결제 화면에서 사용 ──
+  function saveCoupon(code) {
+    try {
+      const w = JSON.parse(localStorage.getItem('banjjokWallet') || '[]');
+      const used = JSON.parse(localStorage.getItem('banjjokUsedCoupons') || '[]');
+      if (!w.some(c => c.code === code) && used.indexOf(code) < 0) {
+        w.push({ code: code, at: Date.now() });
+        localStorage.setItem('banjjokWallet', JSON.stringify(w));
+      }
+    } catch (e) {}
+  }
+  const SHOP_URL = './market/#shop';
+  const couponCta = '<p class="coupon-saved">✓ 쿠폰함에 저장됐어요 · 결제할 때 바로 쓸 수 있어요</p>';
 
   let bestLevel = 0; // 통과한 최고 레벨
   try { bestLevel = Math.min(Number(localStorage.getItem('banjjogiBestLevel')) || 0, LEVELS.length); } catch (e) {}
@@ -620,6 +636,9 @@
       try { localStorage.setItem('banjjogiBestRound', String(bestScore)); } catch (e) {}
     }
     const tierBox = tierHtml(score);
+    const earned = TIERS.find(x => score >= x.min);
+    if (earned) saveCoupon(earned.code);
+    if (passed && level === MAX_LEVEL) saveCoupon('BANJJOK-FREE');
     const totalLine = '<p style="margin-top:8px;font-size:14px">' +
                       (newRec ? '<span class="newrec" style="margin:0 6px 0 0">최고 기록!</span>' : '') +
                       '이 기기 최고 기록 <b style="color:#2B2B2B">' + bestScore + '점</b></p>';
@@ -633,8 +652,9 @@
         '<div class="coupon">' +
           '<div class="coupon-title">배송비 무료 쿠폰</div>' +
           '<div class="coupon-code">BANJJOK-FREE</div>' +
-          '<div class="coupon-note">수업용 가상 쿠폰</div>' +
-        '</div>' + totalLine + tierBox + rankBox() +
+          '<div class="coupon-note">수업용 가상 쿠폰</div>' + couponCta +
+        '</div>' + totalLine + tierBox +
+        (earned ? '' : '<a class="use-coupon" href="' + SHOP_URL + '">🛒 반쪽장터에서 쿠폰 쓰기 →</a>') + rankBox() +
         '<button id="mainBtn">다시 하기</button>';
       bind('mainBtn', () => startLevel(1));
     } else if (passed) {
@@ -671,8 +691,9 @@
                 '<div class="t-name">' + tier.name + ' 쿠폰 · ' + tier.min + '점 달성</div>' +
                 '<div class="t-title">' + tier.title + '</div>' +
                 '<div class="coupon-code">' + tier.code + '</div>' +
-                '<div class="coupon-note">수업용 가상 쿠폰</div>' +
-              '</div>';
+                '<div class="coupon-note">수업용 가상 쿠폰</div>' + couponCta +
+              '</div>' +
+              '<a class="use-coupon" href="' + SHOP_URL + '">🛒 반쪽장터에서 쿠폰 쓰기 →</a>';
     }
     if (next) {
       html += '<p class="tier-next">' + (next.min - t) + '점 더 얻으면 ' + next.name + ' 쿠폰!</p>';

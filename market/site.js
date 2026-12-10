@@ -232,11 +232,28 @@
     '테스트 정보를 채웠어요': ['Test info filled in', '已填入测试信息', 'テスト情報を入力しました'],
     '현금영수증 휴대폰 번호를 확인해 주세요': ['Please check the cash-receipt phone number', '请检查现金收据手机号', '現金領収証の携帯番号を確認してください'],
     '사업자등록번호 10자리를 입력해 주세요': ['Please enter the 10-digit business number', '请输入10位营业执照号', '事業者登録番号10桁を入力してください'],
+    '쿠폰': ['Coupon', '优惠券', 'クーポン'],
+    '아직 받은 쿠폰이 없어요. 반쪽이 잡기 게임에서 쿠폰을 받아 보세요.': ["No coupons yet. Get one from the Catch the Banjjogi game.", '还没有优惠券。去"抓半半"游戏领取吧。', 'まだクーポンがありません。バンチョギゲームでもらいましょう。'],
+    '쿠폰 코드 입력': ['Enter coupon code', '输入优惠码', 'クーポンコードを入力'],
+    '적용': ['Apply', '使用', '適用'],
+    '적용하기': ['Apply', '使用', '適用する'],
+    '적용됨 ✓': ['Applied ✓', '已使用 ✓', '適用済み ✓'],
+    'BRONZE 10% 할인': ['BRONZE 10% off', 'BRONZE 九折', 'BRONZE 10%オフ'],
+    'SILVER 15% 할인': ['SILVER 15% off', 'SILVER 八五折', 'SILVER 15%オフ'],
+    'GOLD 20% 할인': ['GOLD 20% off', 'GOLD 八折', 'GOLD 20%オフ'],
+    '배송비 무료': ['Free shipping', '免运费', '送料無料'],
+    '없는 쿠폰 코드예요': ['That coupon code does not exist', '优惠码不存在', '存在しないクーポンコードです'],
+    '이미 사용한 쿠폰이에요': ['This coupon has already been used', '该优惠券已使用', 'このクーポンは使用済みです'],
+    '배송비가 이미 무료예요': ['Shipping is already free', '已经免运费了', '送料はすでに無料です'],
+    '쿠폰을 적용했어요': ['Coupon applied', '已使用优惠券', 'クーポンを適用しました'],
     '확인': ['OK', '确定', 'OK']
   };
 
   // 숫자가 들어가는 문장
   var P = [
+    [/^사용 가능한 쿠폰 (\d+)장$/, ['$1 coupon(s) available', '可用优惠券 $1 张', '使えるクーポン $1枚']],
+    [/^쿠폰 \((.+)\)$/, ['Coupon ($1)', '优惠券（$1）', 'クーポン（$1）']],
+    [/^(.+) \(-(₩[\d,]+)\)$/, ['$1 (-$2)', '$1（-$2）', '$1（-$2）']],
     [/^(₩[\d,]+) 주문하기$/, ['Order $1', '下单 $1', '$1 を注文']],
     [/^(.+)님, 입금이 확인되면 바로 보내 드릴게요\.$/, ["$1, we'll ship as soon as your payment arrives.", '$1，确认到账后立即发货。', '$1様、入金確認後すぐに発送します。']],
     [/^(\d+)월 (\d+)일 23:59까지$/, ['by 23:59, $1/$2', '$1月$2日 23:59前', '$1月$2日 23:59まで']],
@@ -397,9 +414,10 @@
   }
   function hsTimer() {
     clearInterval(hs.t);
-    if (reduced) return;
+    // 휴대폰 '동작 줄이기' 설정과 상관없이 항상 자동으로 넘어감
     hs.t = setInterval(function () { if (!document.hidden) hsShow(hs.i + 1); }, SLIDE_MS);
   }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) hsTimer(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.hero-show button');
     if (!b) return;

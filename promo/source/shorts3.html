@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반쪽장터 쇼츠 3 · 반쪽이 잡기 30초 챌린지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  #stage { position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden; color: #F5F2EC; transform-origin: center;
+    background: radial-gradient(ellipse at 50% 40%, #3A4229 0%, #23261C 55%, #171812 100%); }
+  .layer { position: absolute; inset: 0; opacity: 0; }
+  .abs { position: absolute; will-change: opacity, transform; }
+  .center { left: 0; right: 0; text-align: center; }
+  .gold { color: #E0A93B; }
+
+  #tag { left: 70px; top: 90px; font-size: 34px; font-weight: 800; color: #2B2B2B; background: #E0A93B; border-radius: 999px; padding: 12px 28px; z-index: 3; }
+
+  /* 1. 훅 */
+  #ring { left: 260px; top: 840px; width: 560px; height: 560px; }
+  #ringNum { left: 260px; top: 840px; width: 560px; height: 560px; display: flex; align-items: center; justify-content: center; font-size: 240px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+  #ringNum small { font-size: 90px; margin-left: 8px; color: #C9D3B4; }
+  #k1 { top: 230px; font-size: 120px; font-weight: 900; letter-spacing: -0.045em; }
+  #k2 { top: 380px; font-size: 190px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.05; }
+
+  /* 2. 규칙 */
+  #rHead { top: 230px; font-size: 92px; font-weight: 900; letter-spacing: -0.04em; }
+  .rule { left: 0; right: 0; top: 470px; display: flex; flex-direction: column; align-items: center; }
+  .rule img { width: 560px; height: 560px; }
+  .rule .nm { margin-top: 30px; font-size: 92px; font-weight: 900; letter-spacing: -0.04em; }
+  .rule .pt { margin-top: 10px; font-size: 140px; font-weight: 900; letter-spacing: -0.04em; }
+  .pt.good { color: #A9C97A; } .pt.bad { color: #F08A73; } .pt.warn { color: #E0A93B; }
+  #rDots { top: 1460px; display: flex; justify-content: center; gap: 14px; }
+  #rDots i { width: 22px; height: 22px; border-radius: 11px; background: #4A5238; }
+  #rDots i.on { width: 60px; background: #E0A93B; }
+
+  /* 3. 속도 */
+  #spHead { top: 210px; font-size: 120px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.1; }
+  #spPhone { left: 300px; top: 500px; width: 480px; height: 1039px; object-fit: cover; object-position: top; border: 18px solid #0E0F0C; border-radius: 70px; background: #F5F2EC; }
+  #spBadge { left: 600px; top: 560px; font-size: 64px; font-weight: 900; color: #2B2B2B; background: #E0A93B; border-radius: 999px; padding: 18px 36px; transform: rotate(8deg); white-space: nowrap; }
+
+  /* 4. 쿠폰 */
+  #cpHead { top: 220px; font-size: 104px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; }
+  .cp { left: 110px; width: 860px; height: 230px; border-radius: 36px; border: 6px dashed; display: flex; align-items: center; justify-content: space-between; padding: 0 56px; }
+  .cp .sc { font-size: 76px; font-weight: 900; }
+  .cp .pc { font-size: 120px; font-weight: 900; letter-spacing: -0.03em; }
+  .cp .pc small { font-size: 54px; margin-left: 6px; }
+  #cp1 { top: 560px; border-color: #C58B5A; background: rgba(197,139,90,.15); }
+  #cp2 { top: 830px; border-color: #A9B4BF; background: rgba(169,180,191,.15); }
+  #cp3 { top: 1100px; border-color: #E0A93B; background: rgba(224,169,59,.2); }
+  #cp3 .pc { color: #E0A93B; }
+  #cpNote { top: 1370px; font-size: 34px; font-weight: 600; color: #9FA88A; }
+
+  /* 5. 행동 안내 */
+  #s5 { background: #F5F2EC; color: #2B2B2B; }
+  #c1 { top: 200px; font-size: 120px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; }
+  #c1 b { color: #6B7A4F; }
+  #cQr { left: 260px; top: 560px; width: 560px; height: 677px; object-fit: contain; border-radius: 36px; box-shadow: 0 24px 60px rgba(43,43,43,.15); }
+  #cUrl { top: 1270px; font-size: 40px; font-weight: 700; color: #55524C; line-height: 1.4; }
+  #cNote { top: 1400px; font-size: 30px; font-weight: 600; color: #8A867E; }
+  #cBan { left: 830px; top: 470px; width: 200px; height: 200px; }
+
+  #sub { left: 70px; right: 70px; top: 1580px; text-align: center; opacity: 0; z-index: 4; }
+  #sub span { display: inline-block; max-width: 940px; font-size: 52px; font-weight: 800; line-height: 1.35; color: #FFFFFF; background: rgba(10,10,8,.85); border-radius: 18px; padding: 16px 30px; }
+  #flash { position: absolute; inset: 0; background: #FFF6D6; opacity: 0; pointer-events: none; z-index: 5; }
+  #replay { position: fixed; right: 20px; bottom: 20px; z-index: 9; font: inherit; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; padding: 12px 20px; background: #F5F2EC; cursor: pointer; }
+  body.rec #replay { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="tag">반쪽이 잡기 챌린지</div>
+
+  <!-- 0~3초: 훅 -->
+  <div class="layer" id="s1">
+    <div class="abs center" id="k1">30초 안에</div>
+    <div class="abs center gold" id="k2">40점,<br>가능?</div>
+    <svg class="abs" id="ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" fill="none" stroke="#3E4630" stroke-width="7"/>
+      <circle id="ringArc" cx="50" cy="50" r="44" fill="none" stroke="#E0A93B" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+    </svg>
+    <div class="abs" id="ringNum"><span id="sec">30</span><small>초</small></div>
+  </div>
+
+  <!-- 3~8초: 규칙 -->
+  <div class="layer" id="s2">
+    <div class="abs center" id="rHead">규칙은 간단해요</div>
+    <div class="abs rule" id="r0"><img src="img/chars/banjjogi.svg" alt=""><div class="nm">반쪽이</div><div class="pt good">+1점</div></div>
+    <div class="abs rule" id="r1"><img src="img/chars/cabbage.svg" alt=""><div class="nm">시든 채소</div><div class="pt bad">−5점</div></div>
+    <div class="abs rule" id="r2"><img src="img/chars/bomb.svg" alt=""><div class="nm">폭탄</div><div class="pt bad">−3점</div></div>
+    <div class="abs rule" id="r3"><img src="img/chars/ex.svg" alt=""><div class="nm">전남친</div><div class="pt warn">3초 정지</div></div>
+    <div class="abs center" id="rDots"><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- 8~11초: 속도 -->
+  <div class="layer" id="s3">
+    <div class="abs center" id="spHead">10초마다<br><span class="gold">더 빨라짐!</span></div>
+    <img class="abs" id="spPhone" src="img/g_play.png" alt="">
+    <div class="abs" id="spBadge">3연속 +2점</div>
+  </div>
+
+  <!-- 11~14초: 쿠폰 -->
+  <div class="layer" id="s4">
+    <div class="abs center" id="cpHead">점수만큼<br><span class="gold">할인 쿠폰</span></div>
+    <div class="abs cp" id="cp1"><div class="sc">20점</div><div class="pc">10<small>%</small></div></div>
+    <div class="abs cp" id="cp2"><div class="sc">30점</div><div class="pc">15<small>%</small></div></div>
+    <div class="abs cp" id="cp3"><div class="sc">40점</div><div class="pc">20<small>%</small></div></div>
+    <div class="abs center" id="cpNote">수업용 가상 쿠폰 · 레벨 5 통과 시 배송비 무료</div>
+  </div>
+
+  <!-- 14~18초: 행동 안내 -->
+  <div class="layer" id="s5">
+    <div class="abs center" id="c1">QR 찍고<br><b>지금 도전!</b></div>
+    <img class="abs" id="cBan" src="img/chars/banjjogi.svg" alt="">
+    <img class="abs" id="cQr" src="img/qr.png" alt="">
+    <div class="abs center" id="cUrl">반쪽장터 홈페이지 → 맨 아래 ‘게임 하러 가기’</div>
+    <div class="abs center" id="cNote">anyumi4976-ship-it.github.io/-banjjogi-game/market</div>
+  </div>
+
+  <div class="abs" id="sub"><span id="subText"></span></div>
+  <div id="flash"></div>
+</div>
+<button id="replay" type="button">↻ 다시보기</button>
+
+<script>
+(function () {
+  var DURATION = 18;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+  function fit() { var s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = 'scale(' + s + ')'; stage.style.margin = ((1920 * s - 1920) / 2) + 'px ' + ((1080 * s - 1080) / 2) + 'px'; }
+  addEventListener('resize', fit); fit();
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var eo = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var back = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  var shake = function (t, a, len, amp) { var p = seg(t, a, a + len); return (p <= 0 || p >= 1) ? 0 : Math.sin(p * Math.PI * 9) * amp * (1 - p); };
+  function set(el, o, tf) { el.style.opacity = o; el.style.transform = tf || ''; }
+  function scene(id, t, a, b) {
+    var last = b >= DURATION, on = t >= a && (t < b || last);
+    var o = !on ? 0 : a === 0 ? 1 - seg(t, b - 0.1, b) : last ? seg(t, a, a + 0.15) : Math.min(seg(t, a, a + 0.15), 1 - seg(t, b - 0.1, b));
+    $(id).style.opacity = o; return on;
+  }
+  var SUBS = [
+    [0.2, 3.0, '30초 안에 40점 넘기면 20% 할인 쿠폰!'],
+    [3.0, 4.25, '반쪽이를 잡으면 +1점'],
+    [4.25, 5.5, '시든 채소는 −5점'],
+    [5.5, 6.75, '폭탄은 −3점'],
+    [6.75, 8.0, '전남친을 누르면 3초 동안 멈춰요'],
+    [8.0, 11.0, '10초마다 빨라지고, 3번 연속 잡으면 2점씩!'],
+    [11.0, 14.0, '20 · 30 · 40점마다 할인 쿠폰이 달라져요'],
+    [14.0, 18.0, 'QR 찍고 반쪽이 잡기에 도전해 보세요']
+  ];
+  var subEl = $('sub'), subText = $('subText');
+  function render(t) {
+    var tg = eo(seg(t, 0.3, 0.6)); set($('tag'), tg * (t < 14 ? 1 : 1 - seg(t, 14, 14.2)), 'translateY(' + (1 - tg) * -40 + 'px)');
+    // 1. 훅: 타이머가 30초에서 빠르게 줄어듦
+    if (scene('s1', t, 0, 3)) {
+      var a = seg(t, 0.05, 0.3), b = seg(t, 0.55, 0.85), r = eo(seg(t, 0.2, 0.6));
+      set($('k1'), a > 0 ? 1 : 0, 'scale(' + (2 - back(a)) + ')');
+      set($('k2'), b > 0 ? 1 : 0, 'translateX(' + shake(t, 0.85, 0.4, 26) + 'px) scale(' + (2.5 - 1.5 * back(b)) + ')');
+      set($('ring'), r, 'scale(' + (0.6 + 0.4 * r) + ')'); set($('ringNum'), r, 'scale(' + (0.6 + 0.4 * r) + ')');
+      var left = 30 - Math.floor(seg(t, 0.8, 3) * 10);
+      $('sec').textContent = left;
+      $('ringArc').setAttribute('stroke-dashoffset', (276.5 * (30 - left) / 30).toFixed(1));
+      $('ringNum').style.color = left <= 22 ? '#F08A73' : '#F5F2EC';
+    }
+    // 2. 규칙 4개 (1.25초씩)
+    if (scene('s2', t, 3, 8)) {
+      var h = eo(seg(t, 3, 3.3)); set($('rHead'), h, 'translateY(' + (1 - h) * 30 + 'px)');
+      var dots = document.querySelectorAll('#rDots i');
+      for (var i = 0; i < 4; i++) {
+        var s0 = 3 + i * 1.25, e0 = s0 + 1.25, el = $('r' + i);
+        if (t >= s0 && t < e0) {
+          var pin = seg(t, s0, s0 + 0.3), pout = seg(t, e0 - 0.12, e0);
+          var img = el.querySelector('img'), pt = el.querySelector('.pt');
+          set(el, 1 - pout);
+          img.style.transform = 'scale(' + (0.3 + 0.7 * back(pin)) + ') rotate(' + shake(t, s0 + 0.3, 0.4, 8) + 'deg)';
+          var pp = seg(t, s0 + 0.3, s0 + 0.55);
+          pt.style.opacity = pp > 0 ? 1 : 0; pt.style.transform = 'scale(' + (1.8 - 0.8 * back(pp)) + ')';
+          el.querySelector('.nm').style.opacity = eo(seg(t, s0 + 0.15, s0 + 0.4));
+        } else set(el, 0);
+        dots[i].className = (t >= s0 && t < e0) ? 'on' : '';
+      }
+    }
+    // 3. 속도
+    if (scene('s3', t, 8, 11)) {
+      var sh = seg(t, 8, 8.3), ph = eo(seg(t, 8.15, 8.6)), bd = seg(t, 9.0, 9.3);
+      set($('spHead'), sh > 0 ? 1 : 0, 'translateX(' + shake(t, 8.3, 0.4, 20) + 'px) scale(' + (1.8 - 0.8 * back(sh)) + ')');
+      set($('spPhone'), ph, 'translateY(' + (1 - ph) * 320 + 'px) translateX(' + shake(t, 9.6, 1.2, 10) + 'px)');
+      set($('spBadge'), bd > 0 ? 1 : 0, 'rotate(8deg) scale(' + (2 - back(bd)) + ')');
+    }
+    // 4. 쿠폰
+    if (scene('s4', t, 11, 14)) {
+      var ch = eo(seg(t, 11, 11.3)); set($('cpHead'), ch, 'translateY(' + (1 - ch) * 30 + 'px)');
+      ['cp1', 'cp2', 'cp3'].forEach(function (id, i) {
+        var p = seg(t, 11.3 + i * 0.35, 11.6 + i * 0.35);
+        set($(id), p > 0 ? 1 : 0, 'translateX(' + (1 - eo(p)) * (i % 2 ? 900 : -900) + 'px)' + (i === 2 && t > 12.4 ? ' scale(' + (1 + 0.04 * Math.sin((t - 12.4) * Math.PI * 2 / 0.8)) + ')' : ''));
+      });
+      set($('cpNote'), eo(seg(t, 12.5, 12.8)));
+    }
+    // 5. 행동 안내
+    if (scene('s5', t, 14, DURATION)) {
+      var c = seg(t, 14, 14.3), q = eo(seg(t, 14.35, 14.75)), u = eo(seg(t, 14.7, 15.0)), bj = seg(t, 15.0, 15.3);
+      set($('c1'), c > 0 ? 1 : 0, 'scale(' + (1.8 - 0.8 * back(c)) + ')');
+      var pulse = t > 15 ? 1 + 0.025 * Math.sin((t - 15) * Math.PI * 2 / 1.2) : 1;
+      set($('cQr'), q, 'scale(' + ((0.7 + 0.3 * q) * pulse) + ')');
+      set($('cUrl'), u, 'translateY(' + (1 - u) * 24 + 'px)'); set($('cNote'), u);
+      set($('cBan'), bj > 0 ? 1 : 0, 'rotate(' + (-15 + 10 * Math.sin(t * 4)) + 'deg) scale(' + back(bj) + ')');
+    }
+    var cur = null;
+    SUBS.forEach(function (s) { if (t >= s[0] && (t < s[1] || (s[1] >= DURATION && t >= s[0]))) cur = s; });
+    if (cur) { if (subText.textContent !== cur[2]) subText.textContent = cur[2]; var so = eo(seg(t, cur[0], cur[0] + 0.12)); set(subEl, so, 'translateY(' + (1 - so) * 16 + 'px)'); } else set(subEl, 0);
+    var f = 0;
+    [[0.85, 0.45], [3.0, 0.3], [8.0, 0.35], [11.0, 0.3], [14.0, 0.4]].forEach(function (k) { if (t >= k[0]) f = Math.max(f, k[1] * (1 - seg(t, k[0], k[0] + 0.25))); });
+    $('flash').style.opacity = f;
+  }
+  var start = 0, raf = 0;
+  function loop(now) { var t = (now - start) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) raf = requestAnimationFrame(loop); }
+  function play() { cancelAnimationFrame(raf); start = performance.now(); raf = requestAnimationFrame(loop); }
+  $('replay').addEventListener('click', play);
+  if (/[?&]rec=1/.test(location.search)) { document.body.classList.add('rec'); window.__seek = render; render(0); }
+  else { render(0); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(play); }
+})();
+</script>
+</body>
+</html>

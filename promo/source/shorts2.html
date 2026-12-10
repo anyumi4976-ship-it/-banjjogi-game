@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반쪽장터 쇼츠 2 · 양배추 반 통 보관 꿀팁</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #111; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  #stage { position: relative; width: 1080px; height: 1920px; flex: none; overflow: hidden; background: #FBFAF6; color: #2B2B2B; transform-origin: center; }
+  .layer { position: absolute; inset: 0; opacity: 0; }
+  .abs { position: absolute; will-change: opacity, transform; }
+  .center { left: 0; right: 0; text-align: center; }
+
+  /* 상단 시리즈 표시 */
+  #series { left: 70px; top: 90px; font-size: 34px; font-weight: 800; color: #FBFAF6; background: #6B7A4F; border-radius: 999px; padding: 12px 28px; z-index: 3; }
+
+  /* 1. 훅 */
+  #s1 { background: #F5F2EC; }
+  #h1 { top: 230px; font-size: 96px; font-weight: 800; color: #55524C; letter-spacing: -0.03em; }
+  #h2 { top: 360px; font-size: 150px; font-weight: 900; letter-spacing: -0.05em; line-height: 1.1; }
+  #h2 b { color: #6B7A4F; }
+  #hImg { left: 140px; top: 760px; width: 800px; height: 663px; object-fit: cover; border-radius: 400px; }
+  #hQ { left: 720px; top: 700px; width: 240px; height: 240px; border-radius: 50%; background: #E0A93B; font-size: 170px; font-weight: 900; line-height: 240px; text-align: center; color: #2B2B2B; }
+
+  /* 2. 단계 */
+  .step { background: #FBFAF6; }
+  .snum { left: 70px; top: 230px; font-size: 300px; font-weight: 900; line-height: 1; color: #E3DED3; letter-spacing: -0.05em; }
+  .stitle { left: 70px; right: 70px; top: 420px; font-size: 118px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.12; }
+  .stitle b { color: #6B7A4F; }
+  .sicon { left: 190px; top: 760px; width: 700px; height: 700px; }
+  .sprog { left: 70px; right: 70px; top: 1490px; display: flex; gap: 14px; }
+  .sprog i { flex: 1; height: 14px; border-radius: 7px; background: #E3DED3; }
+  .sprog i.on { background: #6B7A4F; }
+
+  /* 3. 키트 */
+  #s5 { background: #EDE8DE; }
+  #kHead { top: 230px; font-size: 104px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.15; }
+  #kHead b { color: #6B7A4F; }
+  #kCard { left: 110px; top: 610px; width: 860px; background: #FBFAF6; border-radius: 48px; overflow: hidden; box-shadow: 0 30px 80px rgba(43,43,43,.14); }
+  #kCard img { display: block; width: 860px; height: 645px; object-fit: cover; }
+  #kCard .info { padding: 36px 48px 44px; display: flex; justify-content: space-between; align-items: center; }
+  #kCard .nm { font-size: 62px; font-weight: 900; }
+  #kCard .pr { font-size: 66px; font-weight: 900; color: #6B7A4F; }
+  .ai { position: absolute; right: 24px; top: 24px; font-size: 26px; font-weight: 600; color: #fff; background: rgba(43,43,43,.7); border-radius: 10px; padding: 6px 14px; }
+
+  /* 4. 행동 안내 */
+  #s6 { background: #6B7A4F; color: #FBFAF6; }
+  #c1 { top: 200px; font-size: 104px; font-weight: 900; letter-spacing: -0.045em; line-height: 1.15; }
+  #c1 b { color: #F2D58E; }
+  #cQr { left: 260px; top: 560px; width: 560px; height: 677px; object-fit: contain; border-radius: 36px; }
+  #cUrl { top: 1270px; font-size: 40px; font-weight: 700; color: #E6EBDA; line-height: 1.4; }
+  #cNote { top: 1400px; font-size: 30px; font-weight: 600; color: #C9D3B4; }
+
+  /* 자막 */
+  #sub { left: 70px; right: 70px; top: 1580px; text-align: center; opacity: 0; z-index: 4; }
+  #sub span { display: inline-block; max-width: 940px; font-size: 52px; font-weight: 800; line-height: 1.35; color: #FFFFFF; background: rgba(20,20,18,.82); border-radius: 18px; padding: 16px 30px; }
+  #flash { position: absolute; inset: 0; background: #FFFFFF; opacity: 0; pointer-events: none; z-index: 5; }
+  #replay { position: fixed; right: 20px; bottom: 20px; z-index: 9; font: inherit; font-size: 16px; font-weight: 800; border: 0; border-radius: 999px; padding: 12px 20px; background: #F5F2EC; cursor: pointer; }
+  body.rec #replay { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs" id="series">반쪽장터 소분 꿀팁</div>
+
+  <!-- 0~3초: 훅 -->
+  <div class="layer" id="s1">
+    <div class="abs center" id="h1">남은 양배추 반 통,</div>
+    <div class="abs center" id="h2">어떻게<br><b>보관해요?</b></div>
+    <img class="abs" id="hImg" src="img/hero-cabbage.png" alt="">
+    <div class="abs" id="hQ">?</div>
+  </div>
+
+  <!-- 3~12초: 3단계 -->
+  <div class="layer step" id="s2">
+    <div class="abs snum">01</div>
+    <div class="abs stitle"><b>심지</b>를<br>도려내요</div>
+    <svg class="abs sicon" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M20 120 A80 80 0 0 1 180 120 Z" fill="#CFE0A8" stroke="#2B2B2B" stroke-width="5"/>
+      <path d="M45 120 A55 55 0 0 1 155 120" fill="none" stroke="#9DB66A" stroke-width="5"/>
+      <path d="M70 120 A30 30 0 0 1 130 120" fill="none" stroke="#9DB66A" stroke-width="5"/>
+      <path id="core" d="M85 120 L100 70 L115 120 Z" fill="#F2E7B6" stroke="#B85042" stroke-width="5" stroke-dasharray="8 6"/>
+      <g id="knife"><rect x="128" y="30" width="16" height="70" rx="4" fill="#B9C2C9" stroke="#2B2B2B" stroke-width="4" transform="rotate(25 136 65)"/><rect x="150" y="2" width="18" height="40" rx="6" fill="#2B2B2B" transform="rotate(25 159 22)"/></g>
+      <rect x="10" y="120" width="180" height="10" rx="5" fill="#E3DED3"/>
+    </svg>
+    <div class="abs sprog"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="layer step" id="s3">
+    <div class="abs snum">02</div>
+    <div class="abs stitle">젖은 <b>키친타월</b>을<br>채워요</div>
+    <svg class="abs sicon" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M20 120 A80 80 0 0 1 180 120 Z" fill="#CFE0A8" stroke="#2B2B2B" stroke-width="5"/>
+      <path d="M45 120 A55 55 0 0 1 155 120" fill="none" stroke="#9DB66A" stroke-width="5"/>
+      <path d="M85 120 L100 70 L115 120 Z" fill="#FBFAF6" stroke="#2B2B2B" stroke-width="4"/>
+      <g id="towel"><path d="M80 118 C82 96 92 80 100 74 C108 80 118 96 120 118 Z" fill="#BFE0F2" stroke="#5B8FB0" stroke-width="4"/>
+      <circle cx="100" cy="40" r="5" fill="#5B8FB0"/><circle cx="88" cy="52" r="4" fill="#5B8FB0"/><circle cx="112" cy="54" r="4" fill="#5B8FB0"/></g>
+      <rect x="10" y="120" width="180" height="10" rx="5" fill="#E3DED3"/>
+    </svg>
+    <div class="abs sprog"><i class="on"></i><i class="on"></i><i></i></div>
+  </div>
+  <div class="layer step" id="s4">
+    <div class="abs snum">03</div>
+    <div class="abs stitle"><b>랩</b>으로 감싸<br>냉장 보관</div>
+    <svg class="abs sicon" viewBox="0 0 200 200" aria-hidden="true">
+      <path d="M20 120 A80 80 0 0 1 180 120 Z" fill="#CFE0A8" stroke="#2B2B2B" stroke-width="5"/>
+      <path d="M45 120 A55 55 0 0 1 155 120" fill="none" stroke="#9DB66A" stroke-width="5"/>
+      <path id="wrap" d="M12 124 A88 88 0 0 1 188 124 Z" fill="rgba(220,235,245,.55)" stroke="#8FB5CC" stroke-width="4"/>
+      <g id="snow" stroke="#5B8FB0" stroke-width="6" stroke-linecap="round"><line x1="160" y1="20" x2="160" y2="60"/><line x1="143" y1="30" x2="177" y2="50"/><line x1="143" y1="50" x2="177" y2="30"/></g>
+      <rect x="10" y="124" width="180" height="10" rx="5" fill="#E3DED3"/>
+    </svg>
+    <div class="abs sprog"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  </div>
+
+  <!-- 12~14.5초: 소분 키트 -->
+  <div class="layer" id="s5">
+    <div class="abs center" id="kHead">사 온 날<br><b>바로 나눠 담기</b></div>
+    <div class="abs" id="kCard"><img src="img/product-kit.png" alt=""><span class="ai">AI 생성 이미지</span><div class="info"><div class="nm">소분 보관 키트</div><div class="pr">8,900원</div></div></div>
+  </div>
+
+  <!-- 14.5~18초: 행동 안내 -->
+  <div class="layer" id="s6">
+    <div class="abs center" id="c1">반쪽 꿀팁 더 보기<br><b>QR 찍고 방문!</b></div>
+    <img class="abs" id="cQr" src="img/qr.png" alt="">
+    <div class="abs center" id="cUrl">anyumi4976-ship-it.github.io<br>/-banjjogi-game/market</div>
+    <div class="abs center" id="cNote">수업용 가상 상점 · 반쪽장터</div>
+  </div>
+
+  <div class="abs" id="sub"><span id="subText"></span></div>
+  <div id="flash"></div>
+</div>
+<button id="replay" type="button">↻ 다시보기</button>
+
+<script>
+(function () {
+  var DURATION = 18;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+  function fit() { var s = Math.min(innerWidth / 1080, innerHeight / 1920); stage.style.transform = 'scale(' + s + ')'; stage.style.margin = ((1920 * s - 1920) / 2) + 'px ' + ((1080 * s - 1080) / 2) + 'px'; }
+  addEventListener('resize', fit); fit();
+  var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
+  var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
+  var eo = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var back = function (x) { var c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  var shake = function (t, a, len, amp) { var p = seg(t, a, a + len); return (p <= 0 || p >= 1) ? 0 : Math.sin(p * Math.PI * 9) * amp * (1 - p); };
+  function set(el, o, tf) { el.style.opacity = o; el.style.transform = tf || ''; }
+  function scene(id, t, a, b) {
+    var last = b >= DURATION, on = t >= a && (t < b || last);
+    var o = !on ? 0 : a === 0 ? 1 - seg(t, b - 0.1, b) : last ? seg(t, a, a + 0.15) : Math.min(seg(t, a, a + 0.15), 1 - seg(t, b - 0.1, b));
+    $(id).style.opacity = o; return on;
+  }
+  var SUBS = [
+    [0.2, 3.0, '양배추 반 통, 냉장고에 그냥 넣으면 금방 시들어요'],
+    [3.0, 6.0, '먼저 칼로 심지를 도려내고'],
+    [6.0, 9.0, '그 자리에 젖은 키친타월을 채운 뒤'],
+    [9.0, 12.0, '랩으로 감싸서 냉장 보관하세요'],
+    [12.0, 14.5, '사 온 날 바로 나눠 담는 게 핵심!'],
+    [14.5, 18.0, '더 많은 소분 꿀팁은 반쪽장터에서']
+  ];
+  var subEl = $('sub'), subText = $('subText');
+  function stepScene(id, t, a) {
+    var s = $(id);
+    var n = s.querySelector('.snum'), ti = s.querySelector('.stitle'), ic = s.querySelector('.sicon');
+    var p1 = seg(t, a, a + 0.3), p2 = eo(seg(t, a + 0.1, a + 0.45)), p3 = eo(seg(t, a + 0.25, a + 0.6));
+    set(n, p1, 'translateX(' + (1 - eo(p1)) * -120 + 'px)');
+    set(ti, p2 > 0 ? 1 : 0, 'scale(' + (1.4 - 0.4 * back(seg(t, a + 0.1, a + 0.45))) + ')');
+    ti.style.transformOrigin = 'left center';
+    set(ic, p3, 'translateY(' + (1 - p3) * 80 + 'px)');
+  }
+  function render(t) {
+    // 상단 시리즈 표시
+    var sr = eo(seg(t, 0.3, 0.6)); set($('series'), sr * (t < 14.5 ? 1 : 1 - seg(t, 14.5, 14.7)), 'translateY(' + (1 - sr) * -40 + 'px)');
+    if (scene('s1', t, 0, 3)) {
+      var a = seg(t, 0.05, 0.3), b = seg(t, 0.6, 0.95), im = eo(seg(t, 0, 0.5)), q = seg(t, 1.3, 1.55);
+      set($('h1'), a > 0 ? 1 : 0, 'translateY(' + (1 - eo(a)) * 40 + 'px)');
+      set($('h2'), b > 0 ? 1 : 0, 'scale(' + (2.3 - 1.3 * back(b)) + ')');
+      set($('hImg'), im, 'rotate(' + (seg(t, 0, 3) * 8) + 'deg) scale(' + (0.85 + 0.15 * im) + ')');
+      set($('hQ'), q > 0 ? 1 : 0, 'rotate(' + (12 + shake(t, 1.55, 0.6, 10)) + 'deg) scale(' + (2 - back(q)) + ')');
+    }
+    if (scene('s2', t, 3, 6)) {
+      stepScene('s2', t, 3);
+      var k = seg(t, 3.7, 5.2);
+      $('knife').setAttribute('transform', 'translate(' + (-40 * k) + ',' + (40 * Math.sin(k * Math.PI * 3)) + ')');
+      $('core').style.opacity = 1 - seg(t, 5.0, 5.6);
+    }
+    if (scene('s3', t, 6, 9)) {
+      stepScene('s3', t, 6);
+      var tw = eo(seg(t, 6.7, 7.6));
+      $('towel').setAttribute('transform', 'translate(0,' + ((1 - tw) * -60) + ')');
+      $('towel').style.opacity = tw;
+    }
+    if (scene('s4', t, 9, 12)) {
+      stepScene('s4', t, 9);
+      var w = eo(seg(t, 9.7, 10.4));
+      $('wrap').style.opacity = w;
+      $('snow').style.opacity = seg(t, 10.4, 10.7);
+      $('snow').setAttribute('transform', 'rotate(' + (seg(t, 10.4, 12) * 90) + ' 160 40)');
+    }
+    if (scene('s5', t, 12, 14.5)) {
+      var kh = seg(t, 12, 12.3), kc = eo(seg(t, 12.2, 12.6));
+      set($('kHead'), kh > 0 ? 1 : 0, 'scale(' + (1.6 - 0.6 * back(kh)) + ')');
+      set($('kCard'), kc, 'translateY(' + (1 - kc) * 260 + 'px) rotate(' + (1 - kc) * -5 + 'deg)');
+    }
+    if (scene('s6', t, 14.5, DURATION)) {
+      var c = seg(t, 14.5, 14.8), q2 = eo(seg(t, 14.85, 15.25)), u = eo(seg(t, 15.2, 15.5));
+      set($('c1'), c > 0 ? 1 : 0, 'scale(' + (1.7 - 0.7 * back(c)) + ')');
+      var pulse = t > 15.5 ? 1 + 0.025 * Math.sin((t - 15.5) * Math.PI * 2 / 1.2) : 1;
+      set($('cQr'), q2, 'scale(' + ((0.7 + 0.3 * q2) * pulse) + ')');
+      set($('cUrl'), u, 'translateY(' + (1 - u) * 24 + 'px)'); set($('cNote'), u);
+    }
+    var cur = null;
+    SUBS.forEach(function (s) { if (t >= s[0] && (t < s[1] || (s[1] >= DURATION && t >= s[0]))) cur = s; });
+    if (cur) { if (subText.textContent !== cur[2]) subText.textContent = cur[2]; var so = eo(seg(t, cur[0], cur[0] + 0.15)); set(subEl, so, 'translateY(' + (1 - so) * 16 + 'px)'); } else set(subEl, 0);
+    var f = 0;
+    [[0.6, 0.35], [3.0, 0.3], [6.0, 0.3], [9.0, 0.3], [14.5, 0.4]].forEach(function (k) { if (t >= k[0]) f = Math.max(f, k[1] * (1 - seg(t, k[0], k[0] + 0.25))); });
+    $('flash').style.opacity = f;
+  }
+  var start = 0, raf = 0;
+  function loop(now) { var t = (now - start) / 1000; render(Math.min(t, DURATION)); if (t < DURATION) raf = requestAnimationFrame(loop); }
+  function play() { cancelAnimationFrame(raf); start = performance.now(); raf = requestAnimationFrame(loop); }
+  $('replay').addEventListener('click', play);
+  if (/[?&]rec=1/.test(location.search)) { document.body.classList.add('rec'); window.__seek = render; render(0); }
+  else { render(0); (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(play); }
+})();
+</script>
+</body>
+</html>
